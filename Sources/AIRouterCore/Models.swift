@@ -2,14 +2,18 @@ import Foundation
 
 /// 통합 대상 AI. 새 AI를 붙이려면 case 추가 + AIProvider 구현 + RoutingTable 항목만 추가하면 된다.
 public enum ProviderID: String, Codable, CaseIterable, Sendable, Hashable {
-    case modu    // 모두의 AI
+    case skt     // 모두의 AI · SKT A.ll
+    case kakao   // 모두의 AI · 카카오 톡톡박사
+    case kt      // 모두의 AI · KT 이음큐브
     case muse    // Muse
     case claude  // Claude
     case siri    // Siri (단축어 핸드오프)
 
     public var displayName: String {
         switch self {
-        case .modu: return "모두의 AI"
+        case .skt: return "A.ll (SKT)"
+        case .kakao: return "톡톡박사 (카카오)"
+        case .kt: return "이음큐브 (KT)"
         case .muse: return "Muse"
         case .claude: return "Claude"
         case .siri: return "Siri"

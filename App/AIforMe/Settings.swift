@@ -36,11 +36,16 @@ enum Settings {
 
     /// 설정에서 라우터를 만든다. 앱 화면과 Siri(App Intent)가 같은 경로를 쓴다.
     static func makeRouter() -> Router {
-        let providers: [any AIProvider] = [
-            OpenAICompatibleProvider(id: .modu,
-                                     baseURL: URL(string: string("modu.baseURL")),
-                                     apiKey: Keychain.get("modu.key"),
-                                     model: string("modu.model")),
+        let open: @Sendable (URL) async -> Bool = { url in
+            await MainActor.run { UIApplication.shared.open(url); return true }
+        }
+        let copy: @Sendable (String) async -> Void = { text in
+            await MainActor.run { UIPasteboard.general.string = text }
+        }
+        let moduApps: [any AIProvider] = [(ProviderID.skt, "skt.link"), (.kakao, "kakao.link"), (.kt, "kt.link")].map {
+            AppLinkProvider(id: $0.0, link: URL(string: string($0.1)), copyToClipboard: copy, openURL: open)
+        }
+        let providers: [any AIProvider] = moduApps + [
             OpenAICompatibleProvider(id: .muse,
                                      baseURL: URL(string: string("muse.baseURL")),
                                      apiKey: Keychain.get("muse.key"),

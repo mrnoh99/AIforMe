@@ -23,19 +23,19 @@ final class RouterTests: XCTestCase {
     }
 
     func testDeviceActionGoesToSiri() async throws {
-        let r = Router(providers: [Mock(id: .siri), Mock(id: .claude), Mock(id: .muse), Mock(id: .modu)])
+        let r = Router(providers: [Mock(id: .siri), Mock(id: .claude), Mock(id: .muse), Mock(id: .kt)])
         let res = try await r.run("10분 타이머 설정해줘")
         XCTAssertEqual(res.response.provider, .siri)
     }
 
     func testCodingPrefersClaude() async throws {
-        let r = Router(providers: [Mock(id: .claude), Mock(id: .muse), Mock(id: .modu)])
+        let r = Router(providers: [Mock(id: .claude), Mock(id: .muse), Mock(id: .kt)])
         let res = try await r.run("파이썬 함수 버그 고쳐줘")
         XCTAssertEqual(res.response.provider, .claude)
     }
 
     func testFallbackOnFailure() async throws {
-        let r = Router(providers: [Mock(id: .claude, fail: true), Mock(id: .muse), Mock(id: .modu)])
+        let r = Router(providers: [Mock(id: .claude, fail: true), Mock(id: .muse), Mock(id: .kt)])
         let res = try await r.run("파이썬 함수 버그 고쳐줘")
         XCTAssertNotEqual(res.response.provider, .claude)
         XCTAssertEqual(res.attempts.first?.provider, .claude)

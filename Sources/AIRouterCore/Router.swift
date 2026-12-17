@@ -45,7 +45,7 @@ public struct Router: Sendable {
 
     public init(providers: [any AIProvider],
                 table: RoutingTable = .default,
-                classifierPreference: [ProviderID] = [.claude, .muse, .modu],
+                classifierPreference: [ProviderID] = [.claude, .muse],
                 confidenceThreshold: Double = 0.6) {
         self.providers = Dictionary(uniqueKeysWithValues: providers.map { ($0.id, $0) })
         self.table = table
@@ -63,7 +63,11 @@ public struct Router: Sendable {
         }
         let ranking = providers.values
             .filter { $0.isAvailable && !excluding.contains($0.id) && table.score($0.id, cap) > 0 }
-            .sorted { table.score($0.id, cap) > table.score($1.id, cap) }
+            .sorted {
+                let a = table.score($0.id, cap), b = table.score($1.id, cap)
+                if a != b { return a > b }
+                return ProviderID.allCases.firstIndex(of: $0.id)! < ProviderID.allCases.firstIndex(of: $1.id)!
+            }
             .map(\.id)
         return RoutingDecision(capability: cap, ranking: ranking,
                                reason: "\(how)로 '\(cap.rawValue)'로 분류")

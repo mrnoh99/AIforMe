@@ -21,7 +21,10 @@ public struct RoutingTable: Sendable {
 
     public static let `default` = RoutingTable(strengths: [
         .siri: [.deviceAction: 10],
-        .modu: [.koreanCulture: 9, .generalChat: 7, .writing: 7, .realtimeInfo: 5, .reasoning: 5, .coding: 5],
+        // 모두의 AI 3사: 앱 핸드오프라 답을 앱으로 가져오지 못한다. 한국 생활·행정 분야에만 후보로 둔다.
+        .skt: [.koreanCulture: 8, .generalChat: 4],
+        .kakao: [.koreanCulture: 8, .generalChat: 4],
+        .kt: [.koreanCulture: 8, .generalChat: 4],
         .muse: [.generalChat: 8, .realtimeInfo: 7, .imageUnderstanding: 8, .writing: 7, .reasoning: 6, .coding: 6],
         .claude: [.coding: 10, .reasoning: 9, .writing: 9, .generalChat: 8, .imageUnderstanding: 7, .koreanCulture: 6]
     ])

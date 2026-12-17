@@ -69,10 +69,12 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("모두의 AI (OpenAI 호환 형식 가정)") {
-                    field("Base URL", "modu.baseURL", placeholder: "https://…/v1")
-                    field("Model", "modu.model")
-                    field("API Key", "modu.key", secure: true)
+                Section("모두의 AI (앱 열기 방식)") {
+                    field("A.ll (SKT) 링크", "skt.link", placeholder: "앱 URL 스킴 또는 링크")
+                    field("톡톡박사 (카카오) 링크", "kakao.link", placeholder: "앱 URL 스킴 또는 링크")
+                    field("이음큐브 (KT) 링크", "kt.link", placeholder: "앱 URL 스킴 또는 링크")
+                    Text("공개 API가 없어, 명령을 복사하고 해당 앱/웹을 엽니다. 링크를 비워 두면 그 서비스는 제외됩니다.")
+                        .font(.footnote).foregroundStyle(.secondary)
                 }
                 Section("Muse (OpenAI 호환 형식 가정)") {
                     field("Base URL", "muse.baseURL", placeholder: "https://…/v1")
@@ -95,8 +97,8 @@ struct SettingsView: View {
         }
     }
 
-    private static let plain = ["modu.baseURL", "modu.model", "muse.baseURL", "muse.model", "claude.model", "siri.shortcut"]
-    private static let secret = ["modu.key", "muse.key", "claude.key"]
+    private static let plain = ["skt.link", "kakao.link", "kt.link", "muse.baseURL", "muse.model", "claude.model", "siri.shortcut"]
+    private static let secret = ["muse.key", "claude.key"]
 
     private func load() {
         Self.plain.forEach { f[$0] = Settings.string($0) }
