@@ -1,0 +1,22 @@
+name: AIforMe
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "16.4"
+packages:
+  AIRouterCore:
+    path: .
+targets:
+  AIforMe:
+    type: application
+    platform: iOS
+    sources: [App/AIforMe]
+    dependencies:
+      - package: AIRouterCore
+    info:
+      path: App/AIforMe/Info.plist
+      properties:
+        UILaunchScreen: {}
+        CFBundleURLTypes:
+          - CFBundleURLSchemes: [aiforme]
+        LSApplicationQueriesSchemes: [shortcuts]

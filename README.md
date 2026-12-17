@@ -1,0 +1,23 @@
+# AIforMe
+
+명령을 입력하면 가장 적합한 AI(모두의 AI · Muse · Claude · Siri)를 골라 보내고 답을 가져오는 iOS 앱.
+
+## 동작
+1. **분류** – 키워드 규칙으로 명령 성격(기기 동작/코딩/추론/글쓰기/한국 문화/실시간 정보/…)을 판정. 애매하면 LLM에게 분류를 맡김.
+2. **순위** – `RoutingTable`(AI별 분야 점수)로 후보 순위 결정. 키가 없는 AI는 자동 제외.
+3. **실행 + 폴백** – 1순위가 실패하면 다음 후보로 자동 재시도. 앱 화면에 라우팅 근거와 폴백 기록 표시.
+
+## 구조
+- `Sources/AIRouterCore` – UI 무관 코어(라우터, 어댑터). SwiftPM, 단위 테스트 포함 (`swift test`)
+- `App/AIforMe` – SwiftUI 앱, 설정 화면, Siri용 App Intent
+- `project.yml` – XcodeGen 설정 (`brew install xcodegen && xcodegen && open AIforMe.xcodeproj`)
+
+## Siri 통합 (양방향)
+- **Siri → 앱**: "AIforMe에게 물어봐" (App Intent). 라우터가 AI를 골라 답을 Siri가 말해 줌.
+- **앱 → Siri**: Siri는 외부에서 질문을 보내고 답을 받는 API가 없으므로, 단축어 앱의 `AIforMe Siri` 단축어를 x-callback-url로 실행하는 방식. 알람·타이머·전화 등 기기 동작 명령이 여기로 감. 단축어는 사용자가 한 번 만들어야 함.
+
+## 확인되지 않은 가정 (중요)
+- **모두의 AI / Muse의 공식 API 사양을 확인하지 못했다.** 둘 다 OpenAI 호환(`/chat/completions`) 형식이라고 가정한 범용 어댑터(`OpenAICompatibleProvider`)로 연결해 둠. 실제 사양이 다르면 `Providers/`에 전용 어댑터를 추가.
+- `RoutingTable.default`의 점수는 임의의 초기값. 사용하며 조정.
+- 이 코드는 Swift 툴체인이 없는 Linux 환경에서 작성되어 **컴파일·테스트·실기기 실행을 하지 않았다.** Mac에서 `swift test`부터 실행할 것.
+- 앱에 API 키를 직접 넣는 방식은 개인용에 적합. 배포할 땐 키를 서버 프록시 뒤로 옮길 것.
