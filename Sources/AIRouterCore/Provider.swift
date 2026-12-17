@@ -25,7 +25,8 @@ public struct RoutingTable: Sendable {
         .skt: [.koreanCulture: 8, .generalChat: 4],
         .kakao: [.koreanCulture: 8, .generalChat: 4],
         .kt: [.koreanCulture: 8, .generalChat: 4],
-        .muse: [.generalChat: 8, .realtimeInfo: 7, .imageUnderstanding: 8, .writing: 7, .reasoning: 6, .coding: 6],
+        // Muse: 모델 호출 API가 없어 앱 핸드오프. 답을 못 가져오므로 낮게 두고 Claude 폴백/실시간 정보용으로만 쓴다.
+        .muse: [.realtimeInfo: 6, .imageUnderstanding: 5, .generalChat: 3, .writing: 3, .reasoning: 3, .coding: 3],
         .claude: [.coding: 10, .reasoning: 9, .writing: 9, .generalChat: 8, .imageUnderstanding: 7, .koreanCulture: 6]
     ])
 

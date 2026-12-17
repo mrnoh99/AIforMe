@@ -45,7 +45,7 @@ public struct Router: Sendable {
 
     public init(providers: [any AIProvider],
                 table: RoutingTable = .default,
-                classifierPreference: [ProviderID] = [.claude, .muse],
+                classifierPreference: [ProviderID] = [.claude],
                 confidenceThreshold: Double = 0.6) {
         self.providers = Dictionary(uniqueKeysWithValues: providers.map { ($0.id, $0) })
         self.table = table

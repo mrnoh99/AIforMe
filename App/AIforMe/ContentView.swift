@@ -76,10 +76,10 @@ struct SettingsView: View {
                     Text("공개 API가 없어, 명령을 복사하고 해당 앱/웹을 엽니다. 링크를 비워 두면 그 서비스는 제외됩니다.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
-                Section("Muse (OpenAI 호환 형식 가정)") {
-                    field("Base URL", "muse.baseURL", placeholder: "https://…/v1")
-                    field("Model", "muse.model")
-                    field("API Key", "muse.key", secure: true)
+                Section("Muse (앱 열기 방식)") {
+                    field("Muse 링크", "muse.link", placeholder: "앱 URL 스킴 또는 링크")
+                    Text("Muse 개발자 플랫폼은 커넥터 등록용이라 모델 호출 API가 없습니다. 명령을 복사하고 Muse를 엽니다.")
+                        .font(.footnote).foregroundStyle(.secondary)
                 }
                 Section("Claude") {
                     field("Model", "claude.model", placeholder: "claude-sonnet-5-5")
@@ -97,8 +97,8 @@ struct SettingsView: View {
         }
     }
 
-    private static let plain = ["skt.link", "kakao.link", "kt.link", "muse.baseURL", "muse.model", "claude.model", "siri.shortcut"]
-    private static let secret = ["muse.key", "claude.key"]
+    private static let plain = ["skt.link", "kakao.link", "kt.link", "muse.link", "claude.model", "siri.shortcut"]
+    private static let secret = ["claude.key"]
 
     private func load() {
         Self.plain.forEach { f[$0] = Settings.string($0) }

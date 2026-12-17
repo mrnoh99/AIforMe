@@ -42,14 +42,10 @@ enum Settings {
         let copy: @Sendable (String) async -> Void = { text in
             await MainActor.run { UIPasteboard.general.string = text }
         }
-        let moduApps: [any AIProvider] = [(ProviderID.skt, "skt.link"), (.kakao, "kakao.link"), (.kt, "kt.link")].map {
+        let moduApps: [any AIProvider] = [(ProviderID.skt, "skt.link"), (.kakao, "kakao.link"), (.kt, "kt.link"), (.muse, "muse.link")].map {
             AppLinkProvider(id: $0.0, link: URL(string: string($0.1)), copyToClipboard: copy, openURL: open)
         }
         let providers: [any AIProvider] = moduApps + [
-            OpenAICompatibleProvider(id: .muse,
-                                     baseURL: URL(string: string("muse.baseURL")),
-                                     apiKey: Keychain.get("muse.key"),
-                                     model: string("muse.model")),
             ClaudeProvider(apiKey: Keychain.get("claude.key"),
                            model: string("claude.model", default: "claude-sonnet-5-5")),
             SiriShortcutProvider(shortcutName: string("siri.shortcut", default: "AIforMe Siri"),
