@@ -30,6 +30,15 @@ enum Settings {
     static let defaults = UserDefaults.standard
     static let webServices: [(ProviderID, String)] = [(.skt, "skt"), (.kakao, "kakao"), (.kt, "kt"), (.muse, "muse")]
 
+    /// 웹 연동(https 링크)이 설정된 서비스의 선택자. 없으면 nil.
+    static func webSelectors(for id: ProviderID) -> WebSelectors? {
+        guard let key = webServices.first(where: { $0.0 == id })?.1,
+              let u = URL(string: string("\(key).link").trimmingCharacters(in: .whitespaces)),
+              ["http", "https"].contains(u.scheme?.lowercased()) else { return nil }
+        return WebSelectors(input: string("\(key).sel.input"), send: string("\(key).sel.send"),
+                            answer: string("\(key).sel.answer"))
+    }
+
     static func string(_ key: String, default d: String = "") -> String {
         defaults.string(forKey: key) ?? d
     }

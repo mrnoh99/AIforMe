@@ -55,6 +55,10 @@ struct ContentView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 12))
                 .textSelection(.enabled)
             if let n = m.note { Text(n).font(.caption2).foregroundStyle(.secondary) }
+            if m.canReread {
+                Button("답이 덜 보이면 다시 읽기") { Task { await vm.reread(m) } }
+                    .font(.caption)
+            }
         }
         .frame(maxWidth: .infinity, alignment: m.role == .user ? .trailing : .leading)
     }

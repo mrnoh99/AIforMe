@@ -51,9 +51,19 @@ final class WebBroker: NSObject, WKNavigationDelegate {
         guard attachHidden(id) else { throw AIError.web("앱 화면이 활성 상태가 아닙니다. 앱을 열어 둔 채로 다시 시도하세요.") }
         let v = webView(for: id)
         try await load(v, url)
+        return try await run(v, mode: "ask", prompt: prompt, selectors: selectors)
+    }
+
+    /// 이미 열려 있는 서비스 화면에서 답을 다시 읽는다(질문은 다시 보내지 않는다).
+    func reread(_ id: ProviderID, prompt: String, selectors: WebSelectors) async throws -> String {
+        guard attachHidden(id) else { throw AIError.web("앱 화면이 활성 상태가 아닙니다.") }
+        return try await run(webView(for: id), mode: "read", prompt: prompt, selectors: selectors)
+    }
+
+    private func run(_ v: WKWebView, mode: String, prompt: String, selectors: WebSelectors) async throws -> String {
         let result = try await v.callAsyncJavaScript(
             Self.script,
-            arguments: ["prompt": prompt, "selInput": selectors.input,
+            arguments: ["mode": mode, "prompt": prompt, "selInput": selectors.input,
                         "selSend": selectors.send, "selAnswer": selectors.answer],
             in: nil, contentWorld: .page)
         guard let dict = result as? [String: Any] else { throw AIError.badResponse }
@@ -162,23 +172,25 @@ final class WebBroker: NSObject, WKNavigationDelegate {
       }
     }
 
-    const input = await waitFor(() => q(selInput) || findInput(), 20000);
-    if (!input) return {error: '입력창을 찾지 못했습니다. 로그인이 필요하거나(설정 > 열어서 로그인) 입력창 CSS 선택자를 지정해야 합니다.'};
-    await settle();
-
+    let input = null;
     const baseline = new Map();
-    for (const l of lines()) baseline.set(l, (baseline.get(l) || 0) + 1);
+    if (mode === 'ask') {
+      input = await waitFor(() => q(selInput) || findInput(), 20000);
+      if (!input) return {error: '입력창을 찾지 못했습니다. 로그인이 필요하거나(설정 > 열어서 로그인) 입력창 CSS 선택자를 지정해야 합니다.'};
+      await settle();
+      for (const l of lines()) baseline.set(l, (baseline.get(l) || 0) + 1);
 
-    setText(input, prompt);
-    await sleep(500);
-    const btn = q(selSend) || findSend(input);
-    if (btn) btn.click(); else pressEnter(input);
+      setText(input, prompt);
+      await sleep(500);
+      const btn = q(selSend) || findSend(input);
+      if (btn) btn.click(); else pressEnter(input);
+    }
 
     const key = prompt.trim().slice(0, 30);
     // 대화창에 표시된 '내 질문' 위치를 찾는다. 사이드바/목록(nav, aside 등)은 제외한다.
     function echoIndex(all) {
       const leaves = [...document.querySelectorAll('body *')].filter(e =>
-        e.children.length === 0 && (e.innerText || '').includes(key) && !input.contains(e) && !e.contains(input));
+        e.children.length === 0 && (e.innerText || '').includes(key) && (!input || (!input.contains(e) && !e.contains(input))));
       if (!leaves.length) return -1;
       const main = leaves.filter(e => visible(e) &&
         !e.closest('nav,aside,[role="navigation"],[class*="sidebar" i],[class*="drawer" i],[class*="history" i]'));
@@ -232,6 +244,12 @@ final class WebBroker: NSObject, WKNavigationDelegate {
       return {text, pending, done};
     };
 
+    // 다시 읽기: 질문은 보내지 않고, 지금 화면에 있는 답을 다시 읽는다.
+    if (mode === 'read') {
+      const a = answerNow();
+      return a.text ? {answer: a.text} : {error: '화면에서 답을 찾지 못했습니다.'};
+    }
+
     const start = Date.now();
     let last = '', lastChange = Date.now(), seen = false, pending = false, done = false;
     while (Date.now() - start < 120000) {
@@ -245,7 +263,7 @@ final class WebBroker: NSObject, WKNavigationDelegate {
       // 완료 신호가 보이면 1.5초만 더 기다린다.
       if (seen && elapsed > 2000 && done && stable > 1500) break;
       // 읽은 글이 짧으면(출처 제목만 먼저 뜨는 경우 등) 본문이 아직일 수 있어 더 오래 기다린다.
-      const idle = last.length < 300 ? 10000 : 4000;
+      const idle = last.length < 300 ? 20000 : 4000;
       if (seen && elapsed > 5000 && ((stable > idle && !pending) || stable > 30000)) break;
     }
     if (!last) return {error: '답변을 읽지 못했습니다. 답변 영역 CSS 선택자를 지정해 보세요.'};
