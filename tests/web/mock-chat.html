@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><title>Mock chat</title>
+<style>
+  body { margin: 0; font-family: sans-serif; display: flex; height: 100vh; }
+  nav { width: 220px; border-right: 1px solid #ccc; padding: 8px; overflow: auto; }
+  main { flex: 1; display: flex; flex-direction: column; }
+  #log { flex: 1; overflow: auto; padding: 12px; }
+  .u { text-align: right; margin: 8px 0; }
+  .a p { margin: 6px 0; }
+  .vh { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  footer { border-top: 1px solid #ccc; padding: 8px; display: flex; gap: 8px; align-items: center; }
+  #box { flex: 1; min-height: 24px; border: 1px solid #999; padding: 4px; }
+</style>
+<nav id="side"><b>대화 목록</b>
+  <div>어제 만든 playlist 정리</div>
+  <div>케이블 구매 문의</div>
+  <div>아주대 노조 조사</div>
+</nav>
+<main>
+  <div id="log"></div>
+  <footer id="foot"></footer>
+</main>
+<script>
+const P = new URLSearchParams(location.search);
+const S = P.get('scenario') || 'simple';
+const ts = parseFloat(P.get('ts') || '1');
+const d = ms => ms * ts;
+const log = document.getElementById('log'), side = document.getElementById('side'), foot = document.getElementById('foot');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// 입력창
+let box;
+if (S === 'contenteditable') { box = document.createElement('div'); box.contentEditable = 'true'; box.id = 'box'; box.setAttribute('role', 'textbox'); }
+else { box = document.createElement('textarea'); box.id = 'box'; box.placeholder = '메시지 보내기'; box.rows = 1; }
+foot.appendChild(box);
+const mic = document.createElement('button'); mic.setAttribute('aria-label', '음성 입력'); mic.textContent = '🎤'; foot.appendChild(mic);
+let sendBtn = null;
+if (S !== 'enter-only') {
+  sendBtn = document.createElement('button'); sendBtn.setAttribute('aria-label', '전송'); sendBtn.textContent = '↑'; sendBtn.disabled = true;
+  foot.appendChild(sendBtn);
+}
+const val = () => box.value !== undefined ? box.value : box.innerText;
+const sync = () => { if (sendBtn) sendBtn.disabled = !val().trim(); };
+box.addEventListener('input', sync);
+if (sendBtn) sendBtn.addEventListener('click', submit);
+box.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); } });
+
+let stopBtn = null;
+const showStop = on => {
+  if (on && !stopBtn) { stopBtn = document.createElement('button'); stopBtn.setAttribute('aria-label', '응답 중지'); stopBtn.textContent = '■'; foot.appendChild(stopBtn); }
+  if (!on && stopBtn) { stopBtn.remove(); stopBtn = null; }
+};
+const add = (cls, html) => { const e = document.createElement('div'); e.className = cls; e.innerHTML = html; log.appendChild(e); return e; };
+
+async function submit() {
+  const text = val().trim(); if (!text) return;
+  if (box.value !== undefined) box.value = ''; else box.innerText = '';
+  sync();
+  if (S !== 'no-echo') add('u', text);
+  const h = document.createElement('div'); h.textContent = text; side.insertBefore(h, side.children[1]); // 새 대화가 목록 맨 위에 생김
+  respond();
+}
+
+async function respond() {
+  const ans = ['수원은 오늘 구름이 많고 최저 -1도, 최고 4도입니다.', '오후에는 강수확률이 20%입니다.', '외출 시 따뜻하게 입으세요.'];
+  if (S === 'simple' || S === 'contenteditable' || S === 'enter-only' || S === 'no-echo') {
+    showStop(true); await sleep(d(1000));
+    const a = add('a', ans.map(t => `<p>${t}</p>`).join('')); showStop(false);
+  } else if (S === 'sources-first') {            // 톡톡박사형: 출처 카드와 대기 문구가 먼저, 본문은 한참 뒤에 스트리밍
+    showStop(true);
+    const wait = add('wait', '<div>잠깐 쉬어가는 타임</div><div>2026.12.01</div><div>2027년 부활절 날짜 교회력 총정리</div><div>(새 창 열림)</div><div>ezday.co.kr</div><div>출처 4건 더보기</div>');
+    await sleep(d(9000)); wait.remove();
+    const a = add('a', '');
+    for (const t of ans) { a.insertAdjacentHTML('beforeend', `<p>${t}</p>`); await sleep(d(1500)); }
+    showStop(false);
+  } else if (S === 'weather-card') {              // 카드 제목만 먼저 뜨고 카드/본문은 14초 뒤에
+    add('card', '<div>다음 날씨</div><div>경기도 수원시 영통구 원천동 날씨</div>');
+    await sleep(d(14000));
+    add('card', '<div>시간별 예보</div><div>17시</div><div>0%</div><div>1°</div><div>18시</div><div>20%</div><div>0°</div>');
+    add('a', '<p>2026-12-18 · 오전: 구름많음, 강수확률 20% / 최저 -1°C / 최고 4°C</p>');
+  } else if (S === 'a11y-done') {                 // A.ll형: "응답 중" 상태, 끝나면 "응답이 도착했어요"
+    const st = add('vh', '<div>오후 3:46</div><div>응답된 메시지</div><div>응답 중</div>');
+    await sleep(d(6000));
+    const a = add('a', ans.map(t => `<p>${t}</p>`).join(''));
+    st.remove(); add('vh', '<div>응답이 도착했어요</div>');
+  }
+}
+</script>
+</html>

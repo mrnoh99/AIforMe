@@ -51,27 +51,48 @@ final class WebBroker: NSObject, WKNavigationDelegate {
         guard attachHidden(id) else { throw AIError.web("앱 화면이 활성 상태가 아닙니다. 앱을 열어 둔 채로 다시 시도하세요.") }
         let v = webView(for: id)
         try await load(v, url)
-        return try await run(v, mode: "ask", prompt: prompt, selectors: selectors)
+        return try await run(id, v, mode: "ask", prompt: prompt, selectors: selectors)
     }
 
     /// 이미 열려 있는 서비스 화면에서 답을 다시 읽는다(질문은 다시 보내지 않는다).
     func reread(_ id: ProviderID, prompt: String, selectors: WebSelectors) async throws -> String {
         guard attachHidden(id) else { throw AIError.web("앱 화면이 활성 상태가 아닙니다.") }
-        return try await run(webView(for: id), mode: "read", prompt: prompt, selectors: selectors)
+        return try await run(id, webView(for: id), mode: "read", prompt: prompt, selectors: selectors)
     }
 
-    private func run(_ v: WKWebView, mode: String, prompt: String, selectors: WebSelectors) async throws -> String {
+    /// 서비스별 마지막 진단 정보(읽은 줄, 걸러낸 줄, 완료 판정 이유 등). 읽기가 이상할 때 복사해서 보낸다.
+    private(set) var lastDebug: [ProviderID: String] = [:]
+    private(set) var lastDebugProvider: ProviderID?
+
+    func diagnostics(for id: ProviderID) -> String? { lastDebug[id] }
+    var latestDiagnostics: String? { lastDebugProvider.flatMap { lastDebug[$0] } }
+
+    private func run(_ id: ProviderID, _ v: WKWebView, mode: String, prompt: String,
+                     selectors: WebSelectors) async throws -> String {
         let result = try await v.callAsyncJavaScript(
             Self.script,
-            arguments: ["mode": mode, "prompt": prompt, "selInput": selectors.input,
+            arguments: ["mode": mode, "prompt": prompt, "ts": 1, "selInput": selectors.input,
                         "selSend": selectors.send, "selAnswer": selectors.answer],
             in: nil, contentWorld: .page)
         guard let dict = result as? [String: Any] else { throw AIError.badResponse }
+        recordDebug(id, dict["debug"], prompt: prompt, selectors: selectors, error: dict["error"] as? String)
         if let err = dict["error"] as? String { throw AIError.web(err) }
         guard let answer = dict["answer"] as? String, !answer.isEmpty else {
             throw AIError.web("답변을 읽지 못했습니다.")
         }
         return answer
+    }
+
+    private func recordDebug(_ id: ProviderID, _ debug: Any?, prompt: String, selectors: WebSelectors, error: String?) {
+        var out: [String: Any] = ["provider": id.displayName, "prompt": prompt,
+                                  "selectors": ["input": selectors.input, "send": selectors.send, "answer": selectors.answer]]
+        if let error { out["error"] = error }
+        if let debug { out["debug"] = debug }
+        if let data = try? JSONSerialization.data(withJSONObject: out, options: [.prettyPrinted, .sortedKeys]),
+           let text = String(data: data, encoding: .utf8) {
+            lastDebug[id] = text
+            lastDebugProvider = id
+        }
     }
 
     // MARK: 페이지 로딩
@@ -109,7 +130,10 @@ final class WebBroker: NSObject, WKNavigationDelegate {
     // MARK: 페이지 안에서 실행되는 스크립트
 
     private static let script = #"""
+    const T = ms => ms * (typeof ts === 'number' ? ts : 1);   // 시험용 시간 배율(앱에서는 1)
     const sleep = ms => new Promise(r => setTimeout(r, ms));
+    const t0 = Date.now();
+    const dbg = {mode, url: location.href, title: document.title, timeline: []};
     const visible = e => {
       const r = e.getBoundingClientRect(), s = getComputedStyle(e);
       return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none';
@@ -149,9 +173,12 @@ final class WebBroker: NSObject, WKNavigationDelegate {
       let root = input.closest('form') || input.parentElement;
       for (let i = 0; i < 6 && root; i++) {
         const bs = [...root.querySelectorAll('button,[role="button"],input[type="submit"]')].filter(ok);
-        const named = bs.filter(b =>
-          /send|submit|전송|보내|입력|확인/i.test((b.getAttribute('aria-label') || '') + ' ' + (b.title || '') + ' ' +
-            (b.innerText || '') + ' ' + (b.className && b.className.toString() || '')) || b.type === 'submit');
+        const label = b => (b.getAttribute('aria-label') || '') + ' ' + (b.title || '') + ' ' +
+            (b.innerText || '') + ' ' + (b.className && b.className.toString() || '');
+        // 마이크/첨부/중지 같은 버튼은 전송 버튼이 아니다('음성 입력'의 '입력' 때문에 잘못 고르던 문제).
+        const notSend = /음성|마이크|녹음|첨부|파일|업로드|중지|정지|mic|voice|record|attach|upload|file|stop/i;
+        const named = bs.filter(b => !notSend.test(label(b)) &&
+          (/send|submit|전송|보내|제출/i.test(label(b)) || b.type === 'submit'));
         if (named.length) return named[named.length - 1];
         root = root.parentElement;
       }
@@ -165,24 +192,26 @@ final class WebBroker: NSObject, WKNavigationDelegate {
     // 페이지(대화 목록 등)가 다 뜰 때까지 기다린 뒤 기준선을 잡는다.
     async function settle() {
       let prev = -1, since = Date.now(); const t = Date.now();
-      while (Date.now() - t < 8000) {
+      while (Date.now() - t < T(8000)) {
         const n = document.body.innerText.length;
-        if (n !== prev) { prev = n; since = Date.now(); } else if (Date.now() - since > 1500) break;
-        await sleep(300);
+        if (n !== prev) { prev = n; since = Date.now(); } else if (Date.now() - since > T(1500)) break;
+        await sleep(100);
       }
     }
 
     let input = null;
     const baseline = new Map();
     if (mode === 'ask') {
-      input = await waitFor(() => q(selInput) || findInput(), 20000);
-      if (!input) return {error: '입력창을 찾지 못했습니다. 로그인이 필요하거나(설정 > 열어서 로그인) 입력창 CSS 선택자를 지정해야 합니다.'};
+      input = await waitFor(() => q(selInput) || findInput(), T(20000));
+      if (!input) return {error: '입력창을 찾지 못했습니다. 로그인이 필요하거나(설정 > 열어서 로그인) 입력창 CSS 선택자를 지정해야 합니다.', debug: dbg};
       await settle();
       for (const l of lines()) baseline.set(l, (baseline.get(l) || 0) + 1);
+      dbg.baselineLines = lines().length;
 
       setText(input, prompt);
-      await sleep(500);
+      await sleep(T(500));
       const btn = q(selSend) || findSend(input);
+      dbg.sent = btn ? 'button: ' + ((btn.getAttribute('aria-label') || btn.innerText || btn.className || '') + '').slice(0, 40) : 'enter-key';
       if (btn) btn.click(); else pressEnter(input);
     }
 
@@ -212,12 +241,10 @@ final class WebBroker: NSObject, WKNavigationDelegate {
     ];
     // 이 문구가 보이면 아직 답을 만드는 중이다.
     const PENDING = /응답 중|생각 중|답변을 (생성|작성)|입력 중|검색 중|분석 중|작성 중|생성 중|잠깐 쉬어가는 타임|잠시만 기다|Thinking|Generating|Searching|Typing/i;
-
     // 생성 중이면 화면에 '중지/Stop' 버튼이 떠 있다.
     const generating = () => [...document.querySelectorAll('button,[role="button"]')].some(b =>
       visible(b) && /중지|정지|멈추|생성 중단|^stop|stop generating|stop response/i.test(
         (b.getAttribute('aria-label') || '') + ' ' + (b.title || '') + ' ' + (b.innerText || '')));
-
     // 답변이 끝났다는 화면 신호(접근성 상태 문구)
     const DONE = /^응답이 도착했어요\.?$|^응답 완료$/;
 
@@ -225,7 +252,7 @@ final class WebBroker: NSObject, WKNavigationDelegate {
       if (selAnswer) {
         const els = [...document.querySelectorAll(selAnswer)];
         const last = els[els.length - 1];
-        return {text: last ? last.innerText.trim() : '', pending: false, done: false};
+        return {text: last ? last.innerText.trim() : '', pending: false, done: false, gen: false, echo: -2, fresh: [], noise: []};
       }
       const all = lines();
       const idx = echoIndex(all);
@@ -238,36 +265,55 @@ final class WebBroker: NSObject, WKNavigationDelegate {
         if (l === prompt.trim()) continue;
         fresh.push(l);
       }
-      const pending = fresh.some(l => PENDING.test(l)) || generating();
+      const gen = generating();
+      const pending = fresh.some(l => PENDING.test(l)) || gen;
       const done = fresh.some(l => DONE.test(l));
+      const noise = fresh.filter(l => NOISE.some(re => re.test(l)));
       const text = fresh.filter(l => !NOISE.some(re => re.test(l))).join('\n');
-      return {text, pending, done};
+      return {text, pending, done, gen, echo: idx, fresh, noise};
+    };
+    const finish = (a, reason) => {
+      dbg.reason = reason;
+      dbg.elapsedMs = Date.now() - t0;
+      dbg.echoIndex = a.echo;
+      dbg.freshLines = a.fresh.slice(0, 60);
+      dbg.noiseFiltered = a.noise.slice(0, 40);
+      dbg.finalLength = a.text.length;
+      return dbg;
     };
 
     // 다시 읽기: 질문은 보내지 않고, 지금 화면에 있는 답을 다시 읽는다.
     if (mode === 'read') {
       const a = answerNow();
-      return a.text ? {answer: a.text} : {error: '화면에서 답을 찾지 못했습니다.'};
+      const d = finish(a, 'reread');
+      return a.text ? {answer: a.text, debug: d} : {error: '화면에서 답을 찾지 못했습니다.', debug: d};
     }
 
     const start = Date.now();
-    let last = '', lastChange = Date.now(), seen = false, pending = false, done = false;
-    while (Date.now() - start < 120000) {
-      await sleep(500);
-      const a = answerNow();
-      pending = a.pending; done = a.done;
+    let last = '', lastChange = Date.now(), seen = false, a = null, reason = 'timeout';
+    let prevSig = '';
+    while (Date.now() - start < T(120000)) {
+      await sleep(100);
+      a = answerNow();
+      const sig = a.text.length + '|' + a.pending + '|' + a.done + '|' + a.gen;
+      if (sig !== prevSig) {
+        prevSig = sig;
+        if (dbg.timeline.length < 60) dbg.timeline.push([Date.now() - t0, a.text.length, a.pending ? 1 : 0, a.done ? 1 : 0, a.gen ? 1 : 0]);
+      }
       if (a.text !== last) { last = a.text; lastChange = Date.now(); }
       if (a.text) seen = true;
       const stable = Date.now() - lastChange, elapsed = Date.now() - start;
-      // 진행 표시가 없으면 4초(짧은 글은 10초), 있어도 30초간 변화가 없으면 완료로 본다(최소 5초 경과).
       // 완료 신호가 보이면 1.5초만 더 기다린다.
-      if (seen && elapsed > 2000 && done && stable > 1500) break;
+      if (seen && elapsed > T(2000) && a.done && stable > T(1500)) { reason = 'done-signal'; break; }
       // 읽은 글이 짧으면(출처 제목만 먼저 뜨는 경우 등) 본문이 아직일 수 있어 더 오래 기다린다.
+      // 진행 표시가 없으면 4초(짧은 글은 20초), 있어도 30초간 변화가 없으면 완료로 본다(최소 5초 경과).
       const idle = last.length < 300 ? 20000 : 4000;
-      if (seen && elapsed > 5000 && ((stable > idle && !pending) || stable > 30000)) break;
+      if (seen && elapsed > T(5000) && stable > T(idle) && !a.pending) { reason = 'stable'; break; }
+      if (seen && elapsed > T(5000) && stable > T(30000)) { reason = 'stable-while-pending'; break; }
     }
-    if (!last) return {error: '답변을 읽지 못했습니다. 답변 영역 CSS 선택자를 지정해 보세요.'};
-    return {answer: last};
+    const d = finish(a || {text: '', fresh: [], noise: [], echo: -1}, reason);
+    if (!last) return {error: '답변을 읽지 못했습니다. 답변 영역 CSS 선택자를 지정해 보세요.', debug: d};
+    return {answer: last, debug: d};
     """#
 }
 

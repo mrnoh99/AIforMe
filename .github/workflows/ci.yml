@@ -26,3 +26,20 @@ jobs:
             -scheme AIforMe \
             -destination 'generic/platform=iOS Simulator' \
             CODE_SIGNING_ALLOWED=NO
+
+  test-web-reader:
+    name: Web reader script (Playwright, mock chat pages)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install
+        working-directory: tests/web
+        run: |
+          npm install
+          npx playwright install --with-deps chromium
+      - name: Test
+        working-directory: tests/web
+        run: npm test

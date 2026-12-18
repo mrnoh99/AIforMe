@@ -38,3 +38,8 @@ open AIforMe.xcodeproj
 
 ## 빌드 번호
 프로젝트 파일의 Build(`CURRENT_PROJECT_VERSION`)는 **다음 커밋의 커밋 수**로 기록되어 Xcode의 General 탭 Build 칸에 보인다. 커밋할 때마다 자동으로 올리려면 clone 후 한 번 `sh scripts/install_hooks.sh`를 실행한다(pre-commit 훅). 수동으로는 `sh scripts/bump_build.sh`.
+
+## 웹 답변 읽기: 시험과 진단
+- **시험**: `tests/web/`에 가짜 대화 페이지(출처 카드가 먼저 뜨는 경우, 날씨 카드처럼 늦게 채워지는 경우, "응답이 도착했어요" 상태 문구, 사이드바 대화 목록, 전송 버튼 없는 입력창 등)와 시험 코드가 있다. 앱에 들어 있는 읽기 스크립트(`WebBroker.swift`)를 그대로 꺼내 크롬(Playwright)으로 돌린다. `cd tests/web && npm install && npm test`. CI에서도 돈다.
+- **진단**: 웹 답변 아래의 "진단 복사" 또는 설정의 "마지막 웹 읽기 진단 복사"를 누르면 읽은 줄, 걸러낸 줄, 완료 판정 이유, 시간 기록이 클립보드에 복사된다. 읽기가 이상할 때 그 텍스트를 보내면 원인을 정확히 볼 수 있다.
+- 가짜 페이지는 실제 사이트를 흉내 낸 것이라, 시험이 통과해도 실제 사이트에서 되는 것을 보장하지는 않는다.

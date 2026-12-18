@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct ContentView: View {
     @StateObject private var vm = ChatViewModel()
@@ -56,8 +57,13 @@ struct ContentView: View {
                 .textSelection(.enabled)
             if let n = m.note { Text(n).font(.caption2).foregroundStyle(.secondary) }
             if m.canReread {
-                Button("답이 덜 보이면 다시 읽기") { Task { await vm.reread(m) } }
-                    .font(.caption)
+                HStack(spacing: 16) {
+                    Button("답이 덜 보이면 다시 읽기") { Task { await vm.reread(m) } }
+                    if let d = m.diagnostics {
+                        Button("진단 복사") { UIPasteboard.general.string = d }
+                    }
+                }
+                .font(.caption)
             }
         }
         .frame(maxWidth: .infinity, alignment: m.role == .user ? .trailing : .leading)
@@ -111,6 +117,13 @@ struct SettingsView: View {
                         .font(.footnote).foregroundStyle(.secondary)
                 }
                 ForEach(Settings.webServices, id: \.1) { serviceSection($0.0, $0.1) }
+                Section("진단") {
+                    Button("마지막 웹 읽기 진단 복사") {
+                        UIPasteboard.general.string = WebBroker.shared.latestDiagnostics ?? "아직 웹 읽기 기록이 없습니다."
+                    }
+                    Text("웹 답변이 이상하게 읽히면 복사해서 보내 주세요. 읽은 줄, 걸러낸 줄, 완료 판정 이유가 들어 있습니다.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
                 Section("Claude") {
                     field("Model", "claude.model", placeholder: "claude-sonnet-5-5")
                     field("API Key", "claude.key", secure: true)

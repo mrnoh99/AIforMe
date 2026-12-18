@@ -9,6 +9,7 @@ struct ChatMessage: Identifiable {
     var note: String?   // 라우팅 근거/폴백 기록
     var prompt: String?        // 웹 답변을 다시 읽을 때 쓴다
     var canReread = false
+    var diagnostics: String?   // 웹 읽기 진단(복사용)
 }
 
 @MainActor
@@ -29,7 +30,8 @@ final class ChatViewModel: ObservableObject {
             if !failed.isEmpty { note += " · 폴백: \(failed.joined(separator: ", ")) 실패" }
             let p = r.response.provider
             messages.append(.init(role: .ai, text: r.response.text, provider: p, note: note,
-                                  prompt: text, canReread: Settings.webSelectors(for: p) != nil))
+                                  prompt: text, canReread: Settings.webSelectors(for: p) != nil,
+                                  diagnostics: WebBroker.shared.diagnostics(for: p)))
         } catch {
             messages.append(.init(role: .error, text: error.localizedDescription))
         }
@@ -42,6 +44,7 @@ final class ChatViewModel: ObservableObject {
         do {
             let t = try await WebBroker.shared.reread(p, prompt: prompt, selectors: sel)
             messages[i].text = t
+            messages[i].diagnostics = WebBroker.shared.diagnostics(for: p)
             messages[i].note = "화면에서 다시 읽음"
         } catch {
             messages[i].note = "다시 읽기 실패: \(error.localizedDescription)"
