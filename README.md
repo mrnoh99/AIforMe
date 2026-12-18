@@ -35,3 +35,6 @@ open AIforMe.xcodeproj
 - `RoutingTable.default`의 점수는 임의의 초기값. 사용하며 조정.
 - 이 코드는 Swift 툴체인이 없는 Linux 환경에서 작성되어 **컴파일·테스트·실기기 실행을 하지 않았다.** Xcode 프로젝트 파일도 Linux에서 스크립트로 생성했으므로 첫 빌드에서 컴파일 오류나 설정 문제가 나올 수 있다. 오류 메시지를 알려주면 고친다.
 - 개인용 앱이므로 API 키는 설정 화면에서 입력해 기기 Keychain에 저장한다(서버 프록시 불필요). App Store 배포나 타인 공유 시에는 이 방식을 바꿔야 한다.
+
+## 빌드 번호
+프로젝트 파일의 Build(`CURRENT_PROJECT_VERSION`)는 **다음 커밋의 커밋 수**로 기록되어 Xcode의 General 탭 Build 칸에 보인다. 커밋할 때마다 자동으로 올리려면 clone 후 한 번 `sh scripts/install_hooks.sh`를 실행한다(pre-commit 훅). 수동으로는 `sh scripts/bump_build.sh`.
