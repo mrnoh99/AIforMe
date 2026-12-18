@@ -61,16 +61,23 @@ public struct Router: Sendable {
             cap = llmCap
             how = "LLM 분류"
         }
-        let ranking = providers.values
-            .filter { $0.isAvailable && !excluding.contains($0.id) && table.score($0.id, cap) > 0 }
-            .sorted {
-                let a = table.score($0.id, cap), b = table.score($1.id, cap)
+        let usable = providers.values.filter { $0.isAvailable && !excluding.contains($0.id) }
+        func sorted(by c: Capability, _ list: [any AIProvider]) -> [ProviderID] {
+            list.sorted {
+                let a = table.score($0.id, c), b = table.score($1.id, c)
                 if a != b { return a > b }
                 return ProviderID.allCases.firstIndex(of: $0.id)! < ProviderID.allCases.firstIndex(of: $1.id)!
-            }
-            .map(\.id)
-        return RoutingDecision(capability: cap, ranking: ranking,
-                               reason: "\(how)로 '\(cap.rawValue)'로 분류")
+            }.map(\.id)
+        }
+        var ranking = sorted(by: cap, usable.filter { table.score($0.id, cap) > 0 })
+        var reason = "\(how)로 '\(cap.rawValue)'로 분류"
+        // 그 분야에 맞는 AI가 설정되어 있지 않으면, 일반 대화가 가능한 다른 AI로 대체한다.
+        // (기기 동작은 Siri 전용이라 대체하지 않는다.)
+        if ranking.isEmpty && cap != .deviceAction {
+            ranking = sorted(by: .generalChat, usable.filter { table.score($0.id, .generalChat) > 0 })
+            if !ranking.isEmpty { reason += " · 해당 분야 AI가 없어 일반 대화 AI로 대체" }
+        }
+        return RoutingDecision(capability: cap, ranking: ranking, reason: reason)
     }
 
     public func run(_ prompt: String, excluding: Set<ProviderID> = []) async throws -> RouteResult {

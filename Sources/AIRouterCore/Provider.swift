@@ -22,9 +22,9 @@ public struct RoutingTable: Sendable {
     public static let `default` = RoutingTable(strengths: [
         .siri: [.deviceAction: 10],
         // 모두의 AI 3사: 앱 핸드오프라 답을 앱으로 가져오지 못한다. 한국 생활·행정 분야에만 후보로 둔다.
-        .skt: [.koreanCulture: 8, .generalChat: 4],
-        .kakao: [.koreanCulture: 8, .generalChat: 4],
-        .kt: [.koreanCulture: 8, .generalChat: 4],
+        .skt: [.koreanCulture: 8, .realtimeInfo: 5, .generalChat: 4],
+        .kakao: [.koreanCulture: 8, .realtimeInfo: 5, .generalChat: 4],
+        .kt: [.koreanCulture: 8, .realtimeInfo: 5, .generalChat: 4],
         // Muse: 모델 호출 API가 없어 앱 핸드오프. 답을 못 가져오므로 낮게 두고 Claude 폴백/실시간 정보용으로만 쓴다.
         .muse: [.realtimeInfo: 6, .imageUnderstanding: 5, .generalChat: 3, .writing: 3, .reasoning: 3, .coding: 3],
         .claude: [.coding: 10, .reasoning: 9, .writing: 9, .generalChat: 8, .imageUnderstanding: 7, .koreanCulture: 6]

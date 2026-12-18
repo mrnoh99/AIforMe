@@ -53,6 +53,18 @@ final class RouterTests: XCTestCase {
         XCTAssertEqual(d.capability, .coding)
     }
 
+    func testFallsBackToGeneralChatWhenNoSpecialist() async throws {
+        // 실시간 정보 담당(Muse)이 없어도, 설정된 일반 대화 AI(.kt)로 대체된다.
+        let r = Router(providers: [Mock(id: .kt)])
+        let res = try await r.run("오늘의날씨는?")
+        XCTAssertEqual(res.response.provider, .kt)
+    }
+
+    func testNoFallbackForDeviceAction() async {
+        let r = Router(providers: [Mock(id: .claude)])
+        do { _ = try await r.run("알람 맞춰줘"); XCTFail() } catch { }
+    }
+
     func testSiriURL() {
         let u = SiriShortcutProvider.makeURL(shortcutName: "AIforMe Siri", callbackScheme: "aiforme", text: "알람 7시")
         XCTAssertTrue(u?.absoluteString.hasPrefix("shortcuts://x-callback-url/run-shortcut?") ?? false)
