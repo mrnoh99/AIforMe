@@ -14,7 +14,7 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "6187C094DE0018184BE0AE6B"
+               BlueprintIdentifier = "421BBEA349FE9A7A5CD930A3"
                BuildableName = "AIforMe.app"
                BlueprintName = "AIforMe"
                ReferencedContainer = "container:AIforMe.xcodeproj">
@@ -30,7 +30,7 @@
       <MacroExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "6187C094DE0018184BE0AE6B"
+            BlueprintIdentifier = "421BBEA349FE9A7A5CD930A3"
             BuildableName = "AIforMe.app"
             BlueprintName = "AIforMe"
             ReferencedContainer = "container:AIforMe.xcodeproj">
@@ -53,7 +53,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "6187C094DE0018184BE0AE6B"
+            BlueprintIdentifier = "421BBEA349FE9A7A5CD930A3"
             BuildableName = "AIforMe.app"
             BlueprintName = "AIforMe"
             ReferencedContainer = "container:AIforMe.xcodeproj">
@@ -70,7 +70,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "6187C094DE0018184BE0AE6B"
+            BlueprintIdentifier = "421BBEA349FE9A7A5CD930A3"
             BuildableName = "AIforMe.app"
             BlueprintName = "AIforMe"
             ReferencedContainer = "container:AIforMe.xcodeproj">

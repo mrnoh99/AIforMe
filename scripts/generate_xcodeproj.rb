@@ -21,6 +21,19 @@ end
 app_group.new_file('Info.plist')
 target.add_resources([app_group.new_file('Assets.xcassets')])
 
+# 빌드 번호(CFBundleVersion)를 git 커밋 수로 자동 설정 → 변경(커밋)할 때마다 빌드 번호가 올라간다.
+phase = target.new_shell_script_build_phase('Set build number from git')
+phase.always_out_of_date = '1'
+phase.shell_script = <<~'SH'
+  BUILD=$(git -C "${SRCROOT}" rev-list --count HEAD 2>/dev/null)
+  PLIST="${TARGET_BUILD_DIR}/${INFOPLIST_PATH}"
+  if [ -n "$BUILD" ] && [ -f "$PLIST" ]; then
+    /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD" "$PLIST" 2>/dev/null || \
+      /usr/libexec/PlistBuddy -c "Add :CFBundleVersion string $BUILD" "$PLIST"
+    echo "CFBundleVersion = $BUILD"
+  fi
+SH
+
 target.build_configurations.each do |c|
   s = c.build_settings
   s['PRODUCT_BUNDLE_IDENTIFIER'] = 'com.example.AIforMe'
@@ -40,6 +53,7 @@ target.build_configurations.each do |c|
   s['MARKETING_VERSION'] = '1.0'
   s['CURRENT_PROJECT_VERSION'] = '1'
   s['ENABLE_PREVIEWS'] = 'YES'
+  s['ENABLE_USER_SCRIPT_SANDBOXING'] = 'NO'   # 빌드 번호 스크립트가 .git을 읽어야 한다
   s['LD_RUNPATH_SEARCH_PATHS'] = ['$(inherited)', '@executable_path/Frameworks']
 end
 
