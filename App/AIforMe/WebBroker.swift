@@ -192,7 +192,7 @@ final class WebBroker: NSObject, WKNavigationDelegate {
 
     // 답이 아닌 화면 문구(시각, 버튼 라벨, 면책 문구, 상태 표시)
     const NOISE = [
-      /^(오전|오후)\s*\d{1,2}:\d{2}$/, /^\d{1,2}:\d{2}$/, /^응답된 메시지$/, /^응답 중$/,
+      /^(오전|오후)\s*\d{1,2}:\d{2}$/, /^\d{1,2}:\d{2}$/, /^응답된 메시지$/, /^응답 중$/, /^응답이 도착했어요\.?$/,
       /AI가 생성한 콘텐츠/, /^(복사|공유|좋아요|싫어요|다시 생성|재생성|Copy|Share|Regenerate|Like|Dislike)$/i,
       // 출처/검색 결과 카드: '(새 창 열림)', '출처 4건 더보기', 도메인만 있는 줄, 날짜만 있는 줄
       /^\(새 창 열림\)$/, /^출처\s*\d+건(\s*더보기)?$/, /^(https?:\/\/)?[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i,
@@ -201,11 +201,14 @@ final class WebBroker: NSObject, WKNavigationDelegate {
     // 이 문구가 보이면 아직 답을 만드는 중이다.
     const PENDING = /응답 중|생각 중|답변을 (생성|작성)|입력 중|검색 중|분석 중|작성 중|생성 중|잠깐 쉬어가는 타임|잠시만 기다|Thinking|Generating|Searching|Typing/i;
 
+    // 답변이 끝났다는 화면 신호(접근성 상태 문구)
+    const DONE = /^응답이 도착했어요\.?$|^응답 완료$/;
+
     const answerNow = () => {
       if (selAnswer) {
         const els = [...document.querySelectorAll(selAnswer)];
         const last = els[els.length - 1];
-        return {text: last ? last.innerText.trim() : '', pending: false};
+        return {text: last ? last.innerText.trim() : '', pending: false, done: false};
       }
       const all = lines();
       const idx = echoIndex(all);
@@ -219,20 +222,23 @@ final class WebBroker: NSObject, WKNavigationDelegate {
         fresh.push(l);
       }
       const pending = fresh.some(l => PENDING.test(l));
+      const done = fresh.some(l => DONE.test(l));
       const text = fresh.filter(l => !NOISE.some(re => re.test(l))).join('\n');
-      return {text, pending};
+      return {text, pending, done};
     };
 
     const start = Date.now();
-    let last = '', lastChange = Date.now(), seen = false, pending = false;
+    let last = '', lastChange = Date.now(), seen = false, pending = false, done = false;
     while (Date.now() - start < 120000) {
       await sleep(500);
       const a = answerNow();
-      pending = a.pending;
+      pending = a.pending; done = a.done;
       if (a.text !== last) { last = a.text; lastChange = Date.now(); }
       if (a.text) seen = true;
       const stable = Date.now() - lastChange, elapsed = Date.now() - start;
       // 진행 표시가 없으면 4초, 있어도 15초간 변화가 없으면 완료로 본다(최소 5초 경과).
+      // 완료 신호가 보이면 1.5초만 더 기다린다.
+      if (seen && elapsed > 2000 && done && stable > 1500) break;
       if (seen && elapsed > 5000 && ((stable > 4000 && !pending) || stable > 15000)) break;
     }
     if (!last) return {error: '답변을 읽지 못했습니다. 답변 영역 CSS 선택자를 지정해 보세요.'};
