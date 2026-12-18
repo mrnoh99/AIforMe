@@ -201,6 +201,11 @@ final class WebBroker: NSObject, WKNavigationDelegate {
     // 이 문구가 보이면 아직 답을 만드는 중이다.
     const PENDING = /응답 중|생각 중|답변을 (생성|작성)|입력 중|검색 중|분석 중|작성 중|생성 중|잠깐 쉬어가는 타임|잠시만 기다|Thinking|Generating|Searching|Typing/i;
 
+    // 생성 중이면 화면에 '중지/Stop' 버튼이 떠 있다.
+    const generating = () => [...document.querySelectorAll('button,[role="button"]')].some(b =>
+      visible(b) && /중지|정지|멈추|생성 중단|^stop|stop generating|stop response/i.test(
+        (b.getAttribute('aria-label') || '') + ' ' + (b.title || '') + ' ' + (b.innerText || '')));
+
     // 답변이 끝났다는 화면 신호(접근성 상태 문구)
     const DONE = /^응답이 도착했어요\.?$|^응답 완료$/;
 
@@ -221,7 +226,7 @@ final class WebBroker: NSObject, WKNavigationDelegate {
         if (l === prompt.trim()) continue;
         fresh.push(l);
       }
-      const pending = fresh.some(l => PENDING.test(l));
+      const pending = fresh.some(l => PENDING.test(l)) || generating();
       const done = fresh.some(l => DONE.test(l));
       const text = fresh.filter(l => !NOISE.some(re => re.test(l))).join('\n');
       return {text, pending, done};
@@ -236,10 +241,12 @@ final class WebBroker: NSObject, WKNavigationDelegate {
       if (a.text !== last) { last = a.text; lastChange = Date.now(); }
       if (a.text) seen = true;
       const stable = Date.now() - lastChange, elapsed = Date.now() - start;
-      // 진행 표시가 없으면 4초, 있어도 15초간 변화가 없으면 완료로 본다(최소 5초 경과).
+      // 진행 표시가 없으면 4초(짧은 글은 10초), 있어도 30초간 변화가 없으면 완료로 본다(최소 5초 경과).
       // 완료 신호가 보이면 1.5초만 더 기다린다.
       if (seen && elapsed > 2000 && done && stable > 1500) break;
-      if (seen && elapsed > 5000 && ((stable > 4000 && !pending) || stable > 15000)) break;
+      // 읽은 글이 짧으면(출처 제목만 먼저 뜨는 경우 등) 본문이 아직일 수 있어 더 오래 기다린다.
+      const idle = last.length < 300 ? 10000 : 4000;
+      if (seen && elapsed > 5000 && ((stable > idle && !pending) || stable > 30000)) break;
     }
     if (!last) return {error: '답변을 읽지 못했습니다. 답변 영역 CSS 선택자를 지정해 보세요.'};
     return {answer: last};
