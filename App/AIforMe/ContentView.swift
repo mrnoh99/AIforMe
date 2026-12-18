@@ -52,9 +52,15 @@ struct ContentView: View {
     }
 }
 
+struct WebTarget: Identifiable {
+    let id: ProviderID
+    let url: URL
+}
+
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var f: [String: String] = [:]
+    @State private var webTarget: WebTarget?
 
     private func field(_ title: String, _ key: String, secure: Bool = false, placeholder: String = "") -> some View {
         let binding = Binding(get: { f[key] ?? "" }, set: { f[key] = $0 })
@@ -65,21 +71,34 @@ struct SettingsView: View {
         }
     }
 
+    private func webURL(_ key: String) -> URL? {
+        guard let u = URL(string: (f["\(key).link"] ?? "").trimmingCharacters(in: .whitespaces)),
+              ["http", "https"].contains(u.scheme?.lowercased()) else { return nil }
+        return u
+    }
+
+    private func serviceSection(_ id: ProviderID, _ key: String) -> some View {
+        Section(id.displayName) {
+            field("링크", "\(key).link", placeholder: "https://… (웹 주소)")
+            if let url = webURL(key) {
+                Button("열어서 로그인/확인") { webTarget = WebTarget(id: id, url: url) }
+            }
+            DisclosureGroup("고급: CSS 선택자 (선택)") {
+                field("입력창", "\(key).sel.input", placeholder: "입력창 CSS 선택자")
+                field("전송 버튼", "\(key).sel.send", placeholder: "전송 버튼 CSS 선택자")
+                field("답변 영역", "\(key).sel.answer", placeholder: "답변 영역 CSS 선택자")
+            }
+        }
+    }
+
     var body: some View {
         NavigationStack {
             Form {
-                Section("모두의 AI (앱 열기 방식)") {
-                    field("A.ll (SKT) 링크", "skt.link", placeholder: "앱 URL 스킴 또는 링크")
-                    field("톡톡박사 (카카오) 링크", "kakao.link", placeholder: "앱 URL 스킴 또는 링크")
-                    field("이음큐브 (KT) 링크", "kt.link", placeholder: "앱 URL 스킴 또는 링크")
-                    Text("공개 API가 없어, 명령을 복사하고 해당 앱/웹을 엽니다. 링크를 비워 두면 그 서비스는 제외됩니다.")
+                Section {
+                    Text("서비스 링크에 웹 주소(https)를 넣으면 앱 안의 웹 화면에서 질문하고 답을 읽어 옵니다. 처음 한 번 '열어서 로그인'으로 로그인하세요. 웹 주소가 아닌 앱 URL 스킴을 넣으면 명령을 복사하고 앱만 엽니다. 링크를 비우면 그 서비스는 제외됩니다.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
-                Section("Muse (앱 열기 방식)") {
-                    field("Muse 링크", "muse.link", placeholder: "앱 URL 스킴 또는 링크")
-                    Text("Muse 개발자 플랫폼은 커넥터 등록용이라 모델 호출 API가 없습니다. 명령을 복사하고 Muse를 엽니다.")
-                        .font(.footnote).foregroundStyle(.secondary)
-                }
+                ForEach(Settings.webServices, id: \.1) { serviceSection($0.0, $0.1) }
                 Section("Claude") {
                     field("Model", "claude.model", placeholder: "claude-sonnet-5-5")
                     field("API Key", "claude.key", secure: true)
@@ -93,10 +112,13 @@ struct SettingsView: View {
             .navigationTitle("설정")
             .toolbar { Button("저장") { save(); dismiss() } }
             .onAppear(perform: load)
+            .sheet(item: $webTarget) { WebWindowView(id: $0.id, url: $0.url) }
         }
     }
 
-    private static let plain = ["skt.link", "kakao.link", "kt.link", "muse.link", "claude.model", "siri.shortcut"]
+    private static let plain: [String] = Settings.webServices.flatMap { k in
+        ["\(k.1).link", "\(k.1).sel.input", "\(k.1).sel.send", "\(k.1).sel.answer"]
+    } + ["claude.model", "siri.shortcut"]
     private static let secret = ["claude.key"]
 
     private func load() {

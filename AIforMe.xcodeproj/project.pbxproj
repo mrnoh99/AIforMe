@@ -7,121 +7,124 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		1E5003854C008BD60361E9A9 /* ChatViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25166F2968EA875008B468B5 /* ChatViewModel.swift */; };
-		373ABB5264ED2C3D653B153E /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C50FA025B166897FC99C41DD /* ContentView.swift */; };
-		46F8C005203D3441C71941DA /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 801EA4A1D653CB650108BB74 /* Foundation.framework */; };
-		63EE6F4A510757862E2EB857 /* AppLinkProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5574DF92264911D4D60F55B1 /* AppLinkProvider.swift */; };
-		86BEF441154D30DE67861F77 /* Provider.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF888C301FD6633734048B2F /* Provider.swift */; };
-		92A296BF889B8224879E7132 /* Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6AD4EEC1A4B24058E8516B99 /* Settings.swift */; };
-		9516FE16649B1760AD8736AC /* ClaudeProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F6BD3CC73DAA5A2B80BA9D9 /* ClaudeProvider.swift */; };
-		9CE465C84D2443A64F3A725F /* SiriShortcutProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0F990AB631E2AC4A3DCCD65 /* SiriShortcutProvider.swift */; };
-		A8F9EA11FC878A18A555E472 /* OpenAICompatibleProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C2FAF5E906515EE0A1B80BA /* OpenAICompatibleProvider.swift */; };
-		B9DDB0875E51ADD8639CB2D0 /* AIforMeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = C73333D096ECD8A175D35C2F /* AIforMeApp.swift */; };
-		BF0E96615B735BD93EA63A40 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC618F5ECF5B4E474B201A54 /* Models.swift */; };
-		C76BC38550534572823EC381 /* Router.swift in Sources */ = {isa = PBXBuildFile; fileRef = D64F8F54F00180668499D499 /* Router.swift */; };
+		0AB409413D8DCD5D9536CB06 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ECC851FF9177B531492AD881 /* ContentView.swift */; };
+		2233D618A12236AB7FC1AF5A /* ChatViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B05A5FFCE64D5E4F3781B440 /* ChatViewModel.swift */; };
+		2FD2AEA095BBD947142E577F /* WebBroker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65CF2EE62CF72A668CAF75D5 /* WebBroker.swift */; };
+		48F4C112C67C3A1F1E77AC75 /* AIforMeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43D5D20377D23589C87F5B6E /* AIforMeApp.swift */; };
+		53ABBCF3BD72798018DBDCCB /* Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = C575C4A46D1823A5015C842D /* Settings.swift */; };
+		55B518A2AC917E277CB8DE04 /* SiriShortcutProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3597E9CD57F8D986E70D4C88 /* SiriShortcutProvider.swift */; };
+		82F64FA7AD9BF6B1F4834F0A /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 135CDF80C07C12DB72BE36DE /* Models.swift */; };
+		9210DA2E03348835D60E8708 /* Provider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B0D29A42A51137101CC4A48 /* Provider.swift */; };
+		C1A263A6840706B295880C2F /* OpenAICompatibleProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1CE805333973C76F4E32C11 /* OpenAICompatibleProvider.swift */; };
+		C618D21DD413CC0C0195CD01 /* AppLinkProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0433B1FE2CEC8080C6C2A5C /* AppLinkProvider.swift */; };
+		D9224069989AEF390D712B79 /* ClaudeProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0271B09906B346E10D42F29D /* ClaudeProvider.swift */; };
+		DA72284B91124E770122674A /* Router.swift in Sources */ = {isa = PBXBuildFile; fileRef = 310992061242E630972187D1 /* Router.swift */; };
+		F296DF53E953ECBA591141C4 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 256E032A0EC5E9DFA58ED861 /* Foundation.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		25166F2968EA875008B468B5 /* ChatViewModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ChatViewModel.swift; sourceTree = "<group>"; };
-		5574DF92264911D4D60F55B1 /* AppLinkProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AppLinkProvider.swift; path = Providers/AppLinkProvider.swift; sourceTree = "<group>"; };
-		5C2FAF5E906515EE0A1B80BA /* OpenAICompatibleProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = OpenAICompatibleProvider.swift; path = Providers/OpenAICompatibleProvider.swift; sourceTree = "<group>"; };
-		6AD4EEC1A4B24058E8516B99 /* Settings.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Settings.swift; sourceTree = "<group>"; };
-		7F6BD3CC73DAA5A2B80BA9D9 /* ClaudeProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ClaudeProvider.swift; path = Providers/ClaudeProvider.swift; sourceTree = "<group>"; };
-		801EA4A1D653CB650108BB74 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
-		BF888C301FD6633734048B2F /* Provider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Provider.swift; sourceTree = "<group>"; };
-		C0F990AB631E2AC4A3DCCD65 /* SiriShortcutProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = SiriShortcutProvider.swift; path = Providers/SiriShortcutProvider.swift; sourceTree = "<group>"; };
-		C50FA025B166897FC99C41DD /* ContentView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
-		C73333D096ECD8A175D35C2F /* AIforMeApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AIforMeApp.swift; sourceTree = "<group>"; };
-		CC618F5ECF5B4E474B201A54 /* Models.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
-		D64F8F54F00180668499D499 /* Router.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Router.swift; sourceTree = "<group>"; };
-		E0440ABB89D584F0974C043F /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		EDF61686A86A4DAF57CC352C /* AIforMe.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AIforMe.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		0271B09906B346E10D42F29D /* ClaudeProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ClaudeProvider.swift; path = Providers/ClaudeProvider.swift; sourceTree = "<group>"; };
+		135CDF80C07C12DB72BE36DE /* Models.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		256E032A0EC5E9DFA58ED861 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
+		310992061242E630972187D1 /* Router.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Router.swift; sourceTree = "<group>"; };
+		3597E9CD57F8D986E70D4C88 /* SiriShortcutProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = SiriShortcutProvider.swift; path = Providers/SiriShortcutProvider.swift; sourceTree = "<group>"; };
+		43D5D20377D23589C87F5B6E /* AIforMeApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AIforMeApp.swift; sourceTree = "<group>"; };
+		65CF2EE62CF72A668CAF75D5 /* WebBroker.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WebBroker.swift; sourceTree = "<group>"; };
+		7B10C4E41400AFF62CBFF8A8 /* AIforMe.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AIforMe.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		9B0D29A42A51137101CC4A48 /* Provider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Provider.swift; sourceTree = "<group>"; };
+		9D48F15771CA1D0683F70EAD /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		B05A5FFCE64D5E4F3781B440 /* ChatViewModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ChatViewModel.swift; sourceTree = "<group>"; };
+		C1CE805333973C76F4E32C11 /* OpenAICompatibleProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = OpenAICompatibleProvider.swift; path = Providers/OpenAICompatibleProvider.swift; sourceTree = "<group>"; };
+		C575C4A46D1823A5015C842D /* Settings.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Settings.swift; sourceTree = "<group>"; };
+		ECC851FF9177B531492AD881 /* ContentView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		F0433B1FE2CEC8080C6C2A5C /* AppLinkProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AppLinkProvider.swift; path = Providers/AppLinkProvider.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		A464B12F34C671833B45ACE5 /* Frameworks */ = {
+		3E415F9EB0C7DC790AC1F600 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				46F8C005203D3441C71941DA /* Foundation.framework in Frameworks */,
+				F296DF53E953ECBA591141C4 /* Foundation.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		0A8E80D85547973435E68DEB = {
+		17DB92C32D84FD305A66D317 /* App */ = {
 			isa = PBXGroup;
 			children = (
-				D3FC8C81F3476DEE9119CDA1 /* Products */,
-				40B22C37DEEA4FA53C0FC7E5 /* Frameworks */,
-				8BCA376B8372BFA43E42F9F9 /* App */,
-				54546F6D06FE2D922C62D58B /* AIRouterCore */,
-			);
-			sourceTree = "<group>";
-		};
-		40B22C37DEEA4FA53C0FC7E5 /* Frameworks */ = {
-			isa = PBXGroup;
-			children = (
-				5DE0C16CFBD5B86797157075 /* iOS */,
-			);
-			name = Frameworks;
-			sourceTree = "<group>";
-		};
-		54546F6D06FE2D922C62D58B /* AIRouterCore */ = {
-			isa = PBXGroup;
-			children = (
-				CC618F5ECF5B4E474B201A54 /* Models.swift */,
-				BF888C301FD6633734048B2F /* Provider.swift */,
-				5574DF92264911D4D60F55B1 /* AppLinkProvider.swift */,
-				7F6BD3CC73DAA5A2B80BA9D9 /* ClaudeProvider.swift */,
-				5C2FAF5E906515EE0A1B80BA /* OpenAICompatibleProvider.swift */,
-				C0F990AB631E2AC4A3DCCD65 /* SiriShortcutProvider.swift */,
-				D64F8F54F00180668499D499 /* Router.swift */,
-			);
-			name = AIRouterCore;
-			path = Sources/AIRouterCore;
-			sourceTree = "<group>";
-		};
-		5DE0C16CFBD5B86797157075 /* iOS */ = {
-			isa = PBXGroup;
-			children = (
-				801EA4A1D653CB650108BB74 /* Foundation.framework */,
-			);
-			name = iOS;
-			sourceTree = "<group>";
-		};
-		8BCA376B8372BFA43E42F9F9 /* App */ = {
-			isa = PBXGroup;
-			children = (
-				C73333D096ECD8A175D35C2F /* AIforMeApp.swift */,
-				25166F2968EA875008B468B5 /* ChatViewModel.swift */,
-				C50FA025B166897FC99C41DD /* ContentView.swift */,
-				6AD4EEC1A4B24058E8516B99 /* Settings.swift */,
-				E0440ABB89D584F0974C043F /* Info.plist */,
+				43D5D20377D23589C87F5B6E /* AIforMeApp.swift */,
+				B05A5FFCE64D5E4F3781B440 /* ChatViewModel.swift */,
+				ECC851FF9177B531492AD881 /* ContentView.swift */,
+				C575C4A46D1823A5015C842D /* Settings.swift */,
+				65CF2EE62CF72A668CAF75D5 /* WebBroker.swift */,
+				9D48F15771CA1D0683F70EAD /* Info.plist */,
 			);
 			name = App;
 			path = App/AIforMe;
 			sourceTree = "<group>";
 		};
-		D3FC8C81F3476DEE9119CDA1 /* Products */ = {
+		4FD0A7A0DE8B61F4BE920609 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				EDF61686A86A4DAF57CC352C /* AIforMe.app */,
+				7B10C4E41400AFF62CBFF8A8 /* AIforMe.app */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		61C8F00226DCA57886798F44 = {
+			isa = PBXGroup;
+			children = (
+				4FD0A7A0DE8B61F4BE920609 /* Products */,
+				C28EE8D05B5D9DD6768F3FA0 /* Frameworks */,
+				17DB92C32D84FD305A66D317 /* App */,
+				649B299DC65BE0A21B26B0F1 /* AIRouterCore */,
+			);
+			sourceTree = "<group>";
+		};
+		649B299DC65BE0A21B26B0F1 /* AIRouterCore */ = {
+			isa = PBXGroup;
+			children = (
+				135CDF80C07C12DB72BE36DE /* Models.swift */,
+				9B0D29A42A51137101CC4A48 /* Provider.swift */,
+				F0433B1FE2CEC8080C6C2A5C /* AppLinkProvider.swift */,
+				0271B09906B346E10D42F29D /* ClaudeProvider.swift */,
+				C1CE805333973C76F4E32C11 /* OpenAICompatibleProvider.swift */,
+				3597E9CD57F8D986E70D4C88 /* SiriShortcutProvider.swift */,
+				310992061242E630972187D1 /* Router.swift */,
+			);
+			name = AIRouterCore;
+			path = Sources/AIRouterCore;
+			sourceTree = "<group>";
+		};
+		C28EE8D05B5D9DD6768F3FA0 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				E499FCF608DBC8FFCEA037BA /* iOS */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		E499FCF608DBC8FFCEA037BA /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				256E032A0EC5E9DFA58ED861 /* Foundation.framework */,
+			);
+			name = iOS;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		DB5774A8CDF5FD857BB97F14 /* AIforMe */ = {
+		E8A76A1E5A710312318BDE8F /* AIforMe */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = F6797FB7EE212A53254471F3 /* Build configuration list for PBXNativeTarget "AIforMe" */;
+			buildConfigurationList = F13F66799E9EC6386326A52C /* Build configuration list for PBXNativeTarget "AIforMe" */;
 			buildPhases = (
-				A3C30CCD0A6C2710FDE322F3 /* Sources */,
-				A464B12F34C671833B45ACE5 /* Frameworks */,
-				1FC548FAB5C272917ED3E987 /* Resources */,
+				83A9B7F056911E08FF75C4A5 /* Sources */,
+				3E415F9EB0C7DC790AC1F600 /* Frameworks */,
+				0D494F5374E275B8F498A726 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -129,19 +132,19 @@
 			);
 			name = AIforMe;
 			productName = AIforMe;
-			productReference = EDF61686A86A4DAF57CC352C /* AIforMe.app */;
+			productReference = 7B10C4E41400AFF62CBFF8A8 /* AIforMe.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
-		C18D6CDE5CE941CF122BAA6C /* Project object */ = {
+		047CB184C420CBA778C06411 /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
 				LastSwiftUpdateCheck = 1600;
 				LastUpgradeCheck = 1500;
 			};
-			buildConfigurationList = BDA540A9C19C1B328609515E /* Build configuration list for PBXProject "AIforMe" */;
+			buildConfigurationList = FA11931EA85796D5C274FEAD /* Build configuration list for PBXProject "AIforMe" */;
 			compatibilityVersion = "Xcode 3.2";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -149,20 +152,20 @@
 				en,
 				Base,
 			);
-			mainGroup = 0A8E80D85547973435E68DEB;
+			mainGroup = 61C8F00226DCA57886798F44;
 			minimizedProjectReferenceProxies = 0;
 			preferredProjectObjectVersion = 100;
-			productRefGroup = D3FC8C81F3476DEE9119CDA1 /* Products */;
+			productRefGroup = 4FD0A7A0DE8B61F4BE920609 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				DB5774A8CDF5FD857BB97F14 /* AIforMe */,
+				E8A76A1E5A710312318BDE8F /* AIforMe */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		1FC548FAB5C272917ED3E987 /* Resources */ = {
+		0D494F5374E275B8F498A726 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -172,28 +175,138 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		A3C30CCD0A6C2710FDE322F3 /* Sources */ = {
+		83A9B7F056911E08FF75C4A5 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				B9DDB0875E51ADD8639CB2D0 /* AIforMeApp.swift in Sources */,
-				1E5003854C008BD60361E9A9 /* ChatViewModel.swift in Sources */,
-				373ABB5264ED2C3D653B153E /* ContentView.swift in Sources */,
-				92A296BF889B8224879E7132 /* Settings.swift in Sources */,
-				BF0E96615B735BD93EA63A40 /* Models.swift in Sources */,
-				86BEF441154D30DE67861F77 /* Provider.swift in Sources */,
-				63EE6F4A510757862E2EB857 /* AppLinkProvider.swift in Sources */,
-				9516FE16649B1760AD8736AC /* ClaudeProvider.swift in Sources */,
-				A8F9EA11FC878A18A555E472 /* OpenAICompatibleProvider.swift in Sources */,
-				9CE465C84D2443A64F3A725F /* SiriShortcutProvider.swift in Sources */,
-				C76BC38550534572823EC381 /* Router.swift in Sources */,
+				48F4C112C67C3A1F1E77AC75 /* AIforMeApp.swift in Sources */,
+				2233D618A12236AB7FC1AF5A /* ChatViewModel.swift in Sources */,
+				0AB409413D8DCD5D9536CB06 /* ContentView.swift in Sources */,
+				53ABBCF3BD72798018DBDCCB /* Settings.swift in Sources */,
+				2FD2AEA095BBD947142E577F /* WebBroker.swift in Sources */,
+				82F64FA7AD9BF6B1F4834F0A /* Models.swift in Sources */,
+				9210DA2E03348835D60E8708 /* Provider.swift in Sources */,
+				C618D21DD413CC0C0195CD01 /* AppLinkProvider.swift in Sources */,
+				D9224069989AEF390D712B79 /* ClaudeProvider.swift in Sources */,
+				C1A263A6840706B295880C2F /* OpenAICompatibleProvider.swift in Sources */,
+				55B518A2AC917E277CB8DE04 /* SiriShortcutProvider.swift in Sources */,
+				DA72284B91124E770122674A /* Router.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin XCBuildConfiguration section */
-		5464F26EFFD4AF2B2E71F83F /* Debug */ = {
+		3C095221BBA1FC9098F580EF /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = App/AIforMe/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = AIforMe;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.4;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.AIforMe;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		8251343F8227D00235DC21E2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = App/AIforMe/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = AIforMe;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 16.4;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.AIforMe;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		B7D2FDF70F4E426DA0B8DFA3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		F59404087A48524921A383EE /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -254,137 +367,28 @@
 			};
 			name = Debug;
 		};
-		B0827C4576D4EF1C67FD581E /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ALWAYS_SEARCH_USER_PATHS = NO;
-				CLANG_ANALYZER_NONNULL = YES;
-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
-				CLANG_CXX_LIBRARY = "libc++";
-				CLANG_ENABLE_MODULES = YES;
-				CLANG_ENABLE_OBJC_ARC = YES;
-				CLANG_ENABLE_OBJC_WEAK = YES;
-				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
-				CLANG_WARN_BOOL_CONVERSION = YES;
-				CLANG_WARN_COMMA = YES;
-				CLANG_WARN_CONSTANT_CONVERSION = YES;
-				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
-				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
-				CLANG_WARN_EMPTY_BODY = YES;
-				CLANG_WARN_ENUM_CONVERSION = YES;
-				CLANG_WARN_INFINITE_RECURSION = YES;
-				CLANG_WARN_INT_CONVERSION = YES;
-				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
-				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
-				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
-				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
-				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
-				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
-				CLANG_WARN_STRICT_PROTOTYPES = YES;
-				CLANG_WARN_SUSPICIOUS_MOVE = YES;
-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
-				CLANG_WARN_UNREACHABLE_CODE = YES;
-				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				COPY_PHASE_STRIP = NO;
-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				ENABLE_NS_ASSERTIONS = NO;
-				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				GCC_C_LANGUAGE_STANDARD = gnu11;
-				GCC_NO_COMMON_BLOCKS = YES;
-				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
-				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
-				GCC_WARN_UNDECLARED_SELECTOR = YES;
-				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
-				GCC_WARN_UNUSED_FUNCTION = YES;
-				GCC_WARN_UNUSED_VARIABLE = YES;
-				MTL_ENABLE_DEBUG_INFO = NO;
-				MTL_FAST_MATH = YES;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_COMPILATION_MODE = wholemodule;
-				SWIFT_OPTIMIZATION_LEVEL = "-O";
-				SWIFT_VERSION = 5.0;
-			};
-			name = Release;
-		};
-		DCFDCB2A03755A0757EB1E37 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CLANG_ENABLE_OBJC_WEAK = NO;
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				ENABLE_PREVIEWS = YES;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = App/AIforMe/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = AIforMe;
-				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 16.4;
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.AIforMe;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				VALIDATE_PRODUCT = YES;
-			};
-			name = Release;
-		};
-		FB244521F8E0625E3B80E62C /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CLANG_ENABLE_OBJC_WEAK = NO;
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				ENABLE_PREVIEWS = YES;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = App/AIforMe/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = AIforMe;
-				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 16.4;
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.AIforMe;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Debug;
-		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		BDA540A9C19C1B328609515E /* Build configuration list for PBXProject "AIforMe" */ = {
+		F13F66799E9EC6386326A52C /* Build configuration list for PBXNativeTarget "AIforMe" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				5464F26EFFD4AF2B2E71F83F /* Debug */,
-				B0827C4576D4EF1C67FD581E /* Release */,
+				8251343F8227D00235DC21E2 /* Release */,
+				3C095221BBA1FC9098F580EF /* Debug */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		F6797FB7EE212A53254471F3 /* Build configuration list for PBXNativeTarget "AIforMe" */ = {
+		FA11931EA85796D5C274FEAD /* Build configuration list for PBXProject "AIforMe" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				DCFDCB2A03755A0757EB1E37 /* Release */,
-				FB244521F8E0625E3B80E62C /* Debug */,
+				F59404087A48524921A383EE /* Debug */,
+				B7D2FDF70F4E426DA0B8DFA3 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
 	};
-	rootObject = C18D6CDE5CE941CF122BAA6C /* Project object */;
+	rootObject = 047CB184C420CBA778C06411 /* Project object */;
 }

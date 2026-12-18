@@ -1,0 +1,241 @@
+import SwiftUI
+import WebKit
+import AIRouterCore
+
+/// 서비스별 CSS 선택자 override(선택). 비워 두면 페이지에서 입력창/전송 버튼/답변을 자동 탐지한다.
+struct WebSelectors: Sendable {
+    var input = ""
+    var send = ""
+    var answer = ""
+}
+
+/// 공개 API가 없는 AI 웹 서비스를 앱 안의 WKWebView로 조작한다.
+/// 페이지를 열고 → 입력창에 질문을 넣고 → 전송하고 → 답이 안정될 때까지 기다린 뒤 텍스트를 읽어 온다.
+/// 사이트 구조는 확인하지 못했으므로 자동 탐지는 휴리스틱이다. 안 맞으면 설정의 CSS 선택자로 보정한다.
+@MainActor
+final class WebBroker: NSObject, WKNavigationDelegate {
+    static let shared = WebBroker()
+
+    private var views: [ProviderID: WKWebView] = [:]
+    private var waiters: [ObjectIdentifier: (gen: Int, cont: CheckedContinuation<Void, Error>)] = [:]
+    private var generation = 0
+
+    /// 서비스별 웹뷰(쿠키/로그인은 기기에 영구 저장).
+    func webView(for id: ProviderID) -> WKWebView {
+        if let v = views[id] { return v }
+        let cfg = WKWebViewConfiguration()
+        cfg.websiteDataStore = .default()
+        let v = WKWebView(frame: UIScreen.main.bounds, configuration: cfg)
+        v.navigationDelegate = self
+        views[id] = v
+        return v
+    }
+
+    private var keyWindow: UIWindow? {
+        UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+            .flatMap(\.windows).first(where: \.isKeyWindow)
+    }
+
+    /// 화면 뒤쪽(앱 UI 아래)에 붙여 둔다. 숨김(isHidden)이면 JS가 멈출 수 있어 가려진 채로 둔다.
+    @discardableResult
+    func attachHidden(_ id: ProviderID) -> Bool {
+        let v = webView(for: id)
+        guard let window = keyWindow else { return false }
+        v.isUserInteractionEnabled = false
+        v.frame = window.bounds
+        v.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        window.insertSubview(v, at: 0)
+        return true
+    }
+
+    func ask(_ id: ProviderID, url: URL, prompt: String, selectors: WebSelectors) async throws -> String {
+        guard attachHidden(id) else { throw AIError.web("앱 화면이 활성 상태가 아닙니다. 앱을 열어 둔 채로 다시 시도하세요.") }
+        let v = webView(for: id)
+        try await load(v, url)
+        let result = try await v.callAsyncJavaScript(
+            Self.script,
+            arguments: ["prompt": prompt, "selInput": selectors.input,
+                        "selSend": selectors.send, "selAnswer": selectors.answer],
+            in: nil, contentWorld: .page)
+        guard let dict = result as? [String: Any] else { throw AIError.badResponse }
+        if let err = dict["error"] as? String { throw AIError.web(err) }
+        guard let answer = dict["answer"] as? String, !answer.isEmpty else {
+            throw AIError.web("답변을 읽지 못했습니다.")
+        }
+        return answer
+    }
+
+    // MARK: 페이지 로딩
+
+    private func load(_ v: WKWebView, _ url: URL) async throws {
+        generation += 1
+        let gen = generation
+        try await withCheckedThrowingContinuation { (c: CheckedContinuation<Void, Error>) in
+            waiters[ObjectIdentifier(v)] = (gen, c)
+            v.load(URLRequest(url: url))
+            Task { [weak self] in
+                try? await Task.sleep(nanoseconds: 25_000_000_000)
+                self?.finish(v, gen: gen, error: AIError.web("페이지 로딩 시간 초과"))
+            }
+        }
+    }
+
+    private func finish(_ v: WKWebView, gen: Int?, error: Error?) {
+        let key = ObjectIdentifier(v)
+        guard let w = waiters[key], gen == nil || w.gen == gen else { return }
+        waiters[key] = nil
+        if let error { w.cont.resume(throwing: error) } else { w.cont.resume() }
+    }
+
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        finish(webView, gen: nil, error: nil)
+    }
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+        finish(webView, gen: nil, error: AIError.web("페이지 로딩 실패: \(error.localizedDescription)"))
+    }
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+        finish(webView, gen: nil, error: AIError.web("페이지 로딩 실패: \(error.localizedDescription)"))
+    }
+
+    // MARK: 페이지 안에서 실행되는 스크립트
+
+    private static let script = #"""
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    const visible = e => {
+      const r = e.getBoundingClientRect(), s = getComputedStyle(e);
+      return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none';
+    };
+    const q = s => { try { return s ? document.querySelector(s) : null; } catch (e) { return null; } };
+    async function waitFor(fn, ms) {
+      const t = Date.now();
+      while (Date.now() - t < ms) { const v = fn(); if (v) return v; await sleep(300); }
+      return null;
+    }
+    function findInput() {
+      const c = [...document.querySelectorAll(
+        'textarea,[contenteditable]:not([contenteditable="false"]),input[type="text"],input[type="search"],input:not([type])')]
+        .filter(e => visible(e) && !e.disabled && !e.readOnly);
+      c.sort((a, b) => b.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom);
+      return c[0] || null;
+    }
+    function setText(el, text) {
+      el.focus();
+      if (el.isContentEditable) {
+        const sel = window.getSelection(), range = document.createRange();
+        range.selectNodeContents(el); sel.removeAllRanges(); sel.addRange(range);
+        document.execCommand('insertText', false, text);
+        if (!(el.innerText || '').includes(text.slice(0, 5))) {
+          el.textContent = text;
+          el.dispatchEvent(new InputEvent('input', {bubbles: true, data: text, inputType: 'insertText'}));
+        }
+      } else {
+        const proto = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+        Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, text);
+        el.dispatchEvent(new Event('input', {bubbles: true}));
+        el.dispatchEvent(new Event('change', {bubbles: true}));
+      }
+    }
+    function findSend(input) {
+      const ok = b => visible(b) && !b.disabled && b.getAttribute('aria-disabled') !== 'true';
+      let root = input.closest('form') || input.parentElement;
+      for (let i = 0; i < 6 && root; i++) {
+        const bs = [...root.querySelectorAll('button,[role="button"],input[type="submit"]')].filter(ok);
+        const named = bs.filter(b =>
+          /send|submit|전송|보내|입력|확인/i.test((b.getAttribute('aria-label') || '') + ' ' + (b.title || '') + ' ' +
+            (b.innerText || '') + ' ' + (b.className && b.className.toString() || '')) || b.type === 'submit');
+        if (named.length) return named[named.length - 1];
+        root = root.parentElement;
+      }
+      return null;
+    }
+    function pressEnter(el) {
+      for (const t of ['keydown', 'keypress', 'keyup'])
+        el.dispatchEvent(new KeyboardEvent(t, {key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true}));
+    }
+    const lines = () => document.body.innerText.split('\n').map(s => s.trim()).filter(Boolean);
+
+    const input = await waitFor(() => q(selInput) || findInput(), 20000);
+    if (!input) return {error: '입력창을 찾지 못했습니다. 로그인이 필요하거나(설정 > 열어서 로그인) 입력창 CSS 선택자를 지정해야 합니다.'};
+
+    const baseline = new Map();
+    for (const l of lines()) baseline.set(l, (baseline.get(l) || 0) + 1);
+
+    setText(input, prompt);
+    await sleep(500);
+    const btn = q(selSend) || findSend(input);
+    if (btn) btn.click(); else pressEnter(input);
+
+    const answerNow = () => {
+      if (selAnswer) {
+        const els = [...document.querySelectorAll(selAnswer)];
+        const last = els[els.length - 1];
+        return last ? last.innerText.trim() : '';
+      }
+      const base = new Map(baseline), out = [];
+      for (const l of lines()) {
+        const b = base.get(l) || 0;
+        if (b > 0) { base.set(l, b - 1); continue; }
+        if (l === prompt.trim()) continue;
+        out.push(l);
+      }
+      return out.join('\n');
+    };
+
+    const start = Date.now();
+    let last = '', lastChange = Date.now(), seen = false;
+    while (Date.now() - start < 90000) {
+      await sleep(500);
+      const a = answerNow();
+      if (a !== last) { last = a; lastChange = Date.now(); }
+      if (a) seen = true;
+      // 답이 나타난 뒤 4초간 변화가 없고, 전송 후 최소 5초가 지나면 완료로 본다.
+      if (seen && Date.now() - lastChange > 4000 && Date.now() - start > 5000) break;
+    }
+    if (!last) return {error: '답변을 읽지 못했습니다. 답변 영역 CSS 선택자를 지정해 보세요.'};
+    return {answer: last};
+    """#
+}
+
+/// 로그인/동작 확인용으로 서비스 웹 화면을 직접 보여 준다.
+struct WebWindowView: View {
+    let id: ProviderID
+    let url: URL
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            WebViewHost(id: id, url: url)
+                .navigationTitle(id.displayName)
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar { Button("닫기") { dismiss() } }
+        }
+        .onDisappear { WebBroker.shared.attachHidden(id) }
+    }
+}
+
+struct WebViewHost: UIViewRepresentable {
+    let id: ProviderID
+    let url: URL
+
+    func makeUIView(context: Context) -> WKWebView {
+        let v = WebBroker.shared.webView(for: id)
+        v.isUserInteractionEnabled = true
+        if v.url == nil { v.load(URLRequest(url: url)) }
+        return v
+    }
+    func updateUIView(_ uiView: WKWebView, context: Context) {}
+}
+
+/// 설정에 웹 주소(https)가 있는 서비스는 이 어댑터로 질문하고 답을 가져온다.
+struct WebChatProvider: AIProvider {
+    let id: ProviderID
+    let url: URL
+    let selectors: WebSelectors
+
+    var isAvailable: Bool { true }
+
+    func send(_ prompt: String) async throws -> AIResponse {
+        let text = try await WebBroker.shared.ask(id, url: url, prompt: prompt, selectors: selectors)
+        return AIResponse(provider: id, text: text)
+    }
+}

@@ -28,6 +28,7 @@ enum Keychain {
 
 enum Settings {
     static let defaults = UserDefaults.standard
+    static let webServices: [(ProviderID, String)] = [(.skt, "skt"), (.kakao, "kakao"), (.kt, "kt"), (.muse, "muse")]
 
     static func string(_ key: String, default d: String = "") -> String {
         defaults.string(forKey: key) ?? d
@@ -41,8 +42,16 @@ enum Settings {
         let copy: @Sendable (String) async -> Void = { text in
             await MainActor.run { UIPasteboard.general.string = text }
         }
-        let moduApps: [any AIProvider] = [(ProviderID.skt, "skt.link"), (.kakao, "kakao.link"), (.kt, "kt.link"), (.muse, "muse.link")].map {
-            AppLinkProvider(id: $0.0, link: URL(string: string($0.1)), copyToClipboard: copy, openURL: openApp)
+        // 웹 주소(https)면 앱 안 웹뷰로 질문하고 답을 가져오고, 그 밖의 링크(앱 URL 스킴)면 복사 후 앱만 연다.
+        let moduApps: [any AIProvider] = webServices.map { (id, key) in
+            let link = URL(string: string("\(key).link").trimmingCharacters(in: .whitespaces))
+            if let link, ["http", "https"].contains(link.scheme?.lowercased()) {
+                return WebChatProvider(id: id, url: link,
+                                       selectors: WebSelectors(input: string("\(key).sel.input"),
+                                                               send: string("\(key).sel.send"),
+                                                               answer: string("\(key).sel.answer")))
+            }
+            return AppLinkProvider(id: id, link: link, copyToClipboard: copy, openURL: openApp)
         }
         let providers: [any AIProvider] = moduApps + [
             ClaudeProvider(apiKey: Keychain.get("claude.key"),

@@ -70,12 +70,14 @@ public enum AIError: Error, LocalizedError, Sendable {
     case badResponse
     case handoffFailed
     case noCandidate
+    case web(String)
     case allFailed([Attempt])
 
     public var errorDescription: String? {
         switch self {
         case .notConfigured(let p): return "\(p.displayName): API 키/엔드포인트가 설정되지 않았습니다."
         case .http(let s, let b): return "HTTP \(s): \(b.prefix(200))"
+        case .web(let m): return m
         case .badResponse: return "응답을 해석할 수 없습니다."
         case .handoffFailed: return "단축어를 실행하지 못했습니다. 단축어 이름을 확인하세요."
         case .noCandidate: return "이 명령을 처리할 수 있는 AI가 없습니다. 설정(⚙︎)에서 Claude API 키나 서비스 앱 링크를 입력하세요. (알람·타이머 등 기기 동작은 Siri 단축어 설정이 필요합니다.)"
