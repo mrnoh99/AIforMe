@@ -13,6 +13,7 @@ git clone https://github.com/mrnoh99/AIforMe.git
 cd AIforMe
 open AIforMe.xcodeproj
 ```
+0. 개인용이라 무료 Apple ID로 본인 기기에 설치할 수 있다(7일마다 재서명 필요).
 1. 왼쪽 프로젝트 → **AIforMe** 타깃 → *Signing & Capabilities*에서 **Team**을 본인 계정으로 선택 (시뮬레이터만 쓰면 생략 가능). 필요하면 Bundle Identifier(`com.example.AIforMe`)를 바꾼다.
 2. 시뮬레이터나 기기를 고르고 ▶︎ Run. iOS 16.4 이상.
 3. 앱 우상단 ⚙︎ 설정에서 Claude API 키와 각 서비스의 앱 링크를 입력.
@@ -34,7 +35,7 @@ open AIforMe.xcodeproj
 - **Muse**(platform.muse.ai)의 개발자 플랫폼은 외부 API/MCP 서버를 Muse에 붙이는 *커넥터* 등록용이다(문서 `/docs` 확인). Muse를 모델처럼 호출하는 API는 문서에 없어, 모두의 AI와 같은 앱 열기 방식(`AppLinkProvider`)으로 연결했다. `OpenAICompatibleProvider`는 앞으로 OpenAI 호환 AI를 붙일 때 쓴다.
 - `RoutingTable.default`의 점수는 임의의 초기값. 사용하며 조정.
 - 이 코드는 Swift 툴체인이 없는 Linux 환경에서 작성되어 **컴파일·테스트·실기기 실행을 하지 않았다.** Xcode 프로젝트 파일도 Linux에서 스크립트로 생성했으므로 첫 빌드에서 컴파일 오류나 설정 문제가 나올 수 있다. 오류 메시지를 알려주면 고친다.
-- 앱에 API 키를 직접 넣는 방식은 개인용에 적합. 배포할 땐 키를 서버 프록시 뒤로 옮길 것.
+- 개인용 앱이므로 API 키는 설정 화면에서 입력해 기기 Keychain에 저장한다(서버 프록시 불필요). App Store 배포나 타인 공유 시에는 이 방식을 바꿔야 한다.
 
 ## Muse 커넥터용 MCP 서버 (`server/`)
 Muse 개발자 플랫폼은 외부 API/MCP 서버를 Muse에 붙이는 방식이라, 라우팅 기능을 Muse가 쓰도록 MCP 서버를 따로 만들었다. iOS 앱과 별개로 외부에서 접근 가능한 곳에 배포해야 한다.
