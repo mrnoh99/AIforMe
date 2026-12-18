@@ -1,6 +1,5 @@
 import SwiftUI
 import WebKit
-import AIRouterCore
 
 /// 서비스별 CSS 선택자 override(선택). 비워 두면 페이지에서 입력창/전송 버튼/답변을 자동 탐지한다.
 struct WebSelectors: Sendable {
