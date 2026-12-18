@@ -19,6 +19,7 @@ Dir.glob('Sources/AIRouterCore/**/*.swift').sort.each do |f|
   target.add_file_references([core_group.new_file(rel)])
 end
 app_group.new_file('Info.plist')
+target.add_resources([app_group.new_file('Assets.xcassets')])
 
 target.build_configurations.each do |c|
   s = c.build_settings
@@ -32,6 +33,7 @@ target.build_configurations.each do |c|
   s['INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone'] = 'UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight'
   s['INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad'] = 'UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight'
   s['TARGETED_DEVICE_FAMILY'] = '1,2'
+  s['ASSETCATALOG_COMPILER_APPICON_NAME'] = 'AppIcon'
   s['IPHONEOS_DEPLOYMENT_TARGET'] = '16.4'
   s['SWIFT_VERSION'] = '5.0'
   s['CODE_SIGN_STYLE'] = 'Automatic'
