@@ -22,3 +22,13 @@
 - `RoutingTable.default`의 점수는 임의의 초기값. 사용하며 조정.
 - 이 코드는 Swift 툴체인이 없는 Linux 환경에서 작성되어 **컴파일·테스트·실기기 실행을 하지 않았다.** Mac에서 `swift test`부터 실행할 것.
 - 앱에 API 키를 직접 넣는 방식은 개인용에 적합. 배포할 땐 키를 서버 프록시 뒤로 옮길 것.
+
+## Muse 커넥터용 MCP 서버 (`server/`)
+Muse 개발자 플랫폼은 외부 API/MCP 서버를 Muse에 붙이는 방식이라, 라우팅 기능을 Muse가 쓰도록 MCP 서버를 따로 만들었다. iOS 앱과 별개로 외부에서 접근 가능한 곳에 배포해야 한다.
+
+- 도구: `classify_command`(분류+AI 순위, 읽기 전용), `ask_best_ai`(Claude가 1순위면 답까지 가져오고, 아니면 추천만 반환)
+- 실행: `cd server && npm install && MCP_BEARER_TOKEN=<임의의 긴 값> ANTHROPIC_API_KEY=<키> npm start` → `POST /mcp` (Streamable HTTP)
+- `MCP_BEARER_TOKEN`이 없으면 서버가 시작하지 않고, 틀린 토큰은 401. 테스트: `npm test`
+- 로컬 smoke test(initialize 없이 stateless 호출, 인증, 도구 목록/호출)는 통과했다.
+- **제출은 하지 않았다.** platform.muse.ai의 Submit a connector에는 HTTPS 엔드포인트, 인증 정보, 도구 문서, 개인정보 처리방침이 필요하고 심사가 있다. 가이드라인은 "Muse가 시작한 작업을 끝까지 완료"하고 "브라우저보다 나은 가치"를 요구하는데, 이 서버는 분류/추천 위주라 **심사를 통과하지 못할 수 있다.**
+- 분류 규칙과 점수표가 `Router.swift`와 `server/router.mjs`에 중복되어 있어 함께 수정해야 한다.
