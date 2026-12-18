@@ -1,5 +1,4 @@
 import Foundation
-import AIRouterCore
 
 struct ChatMessage: Identifiable {
     let id = UUID()

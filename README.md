@@ -7,10 +7,23 @@
 2. **순위** – `RoutingTable`(AI별 분야 점수)로 후보 순위 결정. 키가 없는 AI는 자동 제외.
 3. **실행 + 폴백** – 1순위가 실패하면 다음 후보로 자동 재시도. 앱 화면에 라우팅 근거와 폴백 기록 표시.
 
+## Mac에서 빌드 (Xcode 15+)
+```
+git clone https://github.com/mrnoh99/AIforMe.git
+cd AIforMe
+open AIforMe.xcodeproj
+```
+1. 왼쪽 프로젝트 → **AIforMe** 타깃 → *Signing & Capabilities*에서 **Team**을 본인 계정으로 선택 (시뮬레이터만 쓰면 생략 가능). 필요하면 Bundle Identifier(`com.example.AIforMe`)를 바꾼다.
+2. 시뮬레이터나 기기를 고르고 ▶︎ Run. iOS 16.4 이상.
+3. 앱 우상단 ⚙︎ 설정에서 Claude API 키와 각 서비스의 앱 링크를 입력.
+
+별도 도구 설치나 패키지 설정이 필요 없다. 코어 소스(`Sources/AIRouterCore`)가 앱 타깃에 직접 들어 있다.
+
 ## 구조
-- `Sources/AIRouterCore` – UI 무관 코어(라우터, 어댑터). SwiftPM, 단위 테스트 포함 (`swift test`)
-- `App/AIforMe` – SwiftUI 앱, 설정 화면, Siri용 App Intent
-- `project.yml` – XcodeGen 설정 (`brew install xcodegen && xcodegen && open AIforMe.xcodeproj`)
+- `Sources/AIRouterCore` – UI 무관 코어(라우터, 어댑터). SwiftPM 패키지이기도 해서 `swift test`로 단위 테스트 가능
+- `App/AIforMe` – SwiftUI 앱, 설정 화면, Siri용 App Intent, `Info.plist`
+- `AIforMe.xcodeproj` – `scripts/generate_xcodeproj.rb`로 생성(파일을 추가/삭제하면 `gem install xcodeproj && ruby scripts/generate_xcodeproj.rb`로 재생성, 또는 Xcode에서 직접 추가)
+- `server/` – Muse 커넥터용 MCP 서버(아래)
 
 ## Siri 통합 (양방향)
 - **Siri → 앱**: "AIforMe에게 물어봐" (App Intent). 라우터가 AI를 골라 답을 Siri가 말해 줌.
@@ -20,7 +33,7 @@
 - **모두의 AI**(ai4all.go.kr)는 단일 AI가 아니라 SKT A.ll · 카카오 톡톡박사 · KT 이음큐브를 모은 포털이며 공개 개발자 API가 확인되지 않았다. 그래서 3사를 각각 `AppLinkProvider`로 두고, 명령을 클립보드에 복사한 뒤 설정에 입력한 앱 링크를 여는 방식이다. 답은 앱으로 돌아오지 않는다. 각 앱의 URL 스킴은 확인하지 못해 설정에서 직접 입력한다.
 - **Muse**(platform.muse.ai)의 개발자 플랫폼은 외부 API/MCP 서버를 Muse에 붙이는 *커넥터* 등록용이다(문서 `/docs` 확인). Muse를 모델처럼 호출하는 API는 문서에 없어, 모두의 AI와 같은 앱 열기 방식(`AppLinkProvider`)으로 연결했다. `OpenAICompatibleProvider`는 앞으로 OpenAI 호환 AI를 붙일 때 쓴다.
 - `RoutingTable.default`의 점수는 임의의 초기값. 사용하며 조정.
-- 이 코드는 Swift 툴체인이 없는 Linux 환경에서 작성되어 **컴파일·테스트·실기기 실행을 하지 않았다.** Mac에서 `swift test`부터 실행할 것.
+- 이 코드는 Swift 툴체인이 없는 Linux 환경에서 작성되어 **컴파일·테스트·실기기 실행을 하지 않았다.** Xcode 프로젝트 파일도 Linux에서 스크립트로 생성했으므로 첫 빌드에서 컴파일 오류나 설정 문제가 나올 수 있다. 오류 메시지를 알려주면 고친다.
 - 앱에 API 키를 직접 넣는 방식은 개인용에 적합. 배포할 땐 키를 서버 프록시 뒤로 옮길 것.
 
 ## Muse 커넥터용 MCP 서버 (`server/`)

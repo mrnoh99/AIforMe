@@ -1,6 +1,5 @@
 import SwiftUI
 import AppIntents
-import AIRouterCore
 
 @main
 struct AIforMeApp: App {

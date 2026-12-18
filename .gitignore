@@ -1,5 +1,3 @@
 .build/
-*.xcodeproj
-App/AIforMe/Info.plist
 .DS_Store
 node_modules/

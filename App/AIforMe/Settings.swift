@@ -1,7 +1,6 @@
 import Foundation
 import Security
 import UIKit
-import AIRouterCore
 
 /// 키는 Keychain, 나머지(엔드포인트/모델/단축어 이름)는 UserDefaults.
 enum Keychain {
@@ -36,14 +35,14 @@ enum Settings {
 
     /// 설정에서 라우터를 만든다. 앱 화면과 Siri(App Intent)가 같은 경로를 쓴다.
     static func makeRouter() -> Router {
-        let open: @Sendable (URL) async -> Bool = { url in
+        let openApp: @Sendable (URL) async -> Bool = { url in
             await MainActor.run { UIApplication.shared.open(url); return true }
         }
         let copy: @Sendable (String) async -> Void = { text in
             await MainActor.run { UIPasteboard.general.string = text }
         }
         let moduApps: [any AIProvider] = [(ProviderID.skt, "skt.link"), (.kakao, "kakao.link"), (.kt, "kt.link"), (.muse, "muse.link")].map {
-            AppLinkProvider(id: $0.0, link: URL(string: string($0.1)), copyToClipboard: copy, openURL: open)
+            AppLinkProvider(id: $0.0, link: URL(string: string($0.1)), copyToClipboard: copy, openURL: openApp)
         }
         let providers: [any AIProvider] = moduApps + [
             ClaudeProvider(apiKey: Keychain.get("claude.key"),

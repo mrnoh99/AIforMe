@@ -1,5 +1,4 @@
 import SwiftUI
-import AIRouterCore
 
 struct ContentView: View {
     @StateObject private var vm = ChatViewModel()
