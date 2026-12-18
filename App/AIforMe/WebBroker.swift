@@ -152,9 +152,19 @@ final class WebBroker: NSObject, WKNavigationDelegate {
         el.dispatchEvent(new KeyboardEvent(t, {key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true}));
     }
     const lines = () => document.body.innerText.split('\n').map(s => s.trim()).filter(Boolean);
+    // 페이지(대화 목록 등)가 다 뜰 때까지 기다린 뒤 기준선을 잡는다.
+    async function settle() {
+      let prev = -1, since = Date.now(); const t = Date.now();
+      while (Date.now() - t < 8000) {
+        const n = document.body.innerText.length;
+        if (n !== prev) { prev = n; since = Date.now(); } else if (Date.now() - since > 1500) break;
+        await sleep(300);
+      }
+    }
 
     const input = await waitFor(() => q(selInput) || findInput(), 20000);
     if (!input) return {error: '입력창을 찾지 못했습니다. 로그인이 필요하거나(설정 > 열어서 로그인) 입력창 CSS 선택자를 지정해야 합니다.'};
+    await settle();
 
     const baseline = new Map();
     for (const l of lines()) baseline.set(l, (baseline.get(l) || 0) + 1);
@@ -164,14 +174,34 @@ final class WebBroker: NSObject, WKNavigationDelegate {
     const btn = q(selSend) || findSend(input);
     if (btn) btn.click(); else pressEnter(input);
 
+    const key = prompt.trim().slice(0, 30);
+    // 대화창에 표시된 '내 질문' 위치를 찾는다. 사이드바/목록(nav, aside 등)은 제외한다.
+    function echoIndex(all) {
+      const leaves = [...document.querySelectorAll('body *')].filter(e =>
+        e.children.length === 0 && (e.innerText || '').includes(key) && !input.contains(e) && !e.contains(input));
+      if (!leaves.length) return -1;
+      const main = leaves.filter(e => visible(e) &&
+        !e.closest('nav,aside,[role="navigation"],[class*="sidebar" i],[class*="drawer" i],[class*="history" i]'));
+      const echo = (main.length ? main : leaves).slice(-1)[0];
+      const k = leaves.indexOf(echo);                 // 문서 순서상 몇 번째인지
+      const idxs = [];
+      all.forEach((l, i) => { if (l.includes(key)) idxs.push(i); });
+      if (!idxs.length) return -1;
+      return idxs[Math.min(k, idxs.length - 1)];
+    }
+
     const answerNow = () => {
       if (selAnswer) {
         const els = [...document.querySelectorAll(selAnswer)];
         const last = els[els.length - 1];
         return last ? last.innerText.trim() : '';
       }
+      const all = lines();
+      const idx = echoIndex(all);
       const base = new Map(baseline), out = [];
-      for (const l of lines()) {
+      // 내 질문 아래쪽(= 답변 영역)만, 전송 전부터 있던 화면 문구는 제외하고 취한다.
+      const src = idx >= 0 ? all.slice(idx + 1) : all;
+      for (const l of src) {
         const b = base.get(l) || 0;
         if (b > 0) { base.set(l, b - 1); continue; }
         if (l === prompt.trim()) continue;
