@@ -92,7 +92,7 @@ struct SettingsView: View {
             }
             .navigationTitle("설정")
             .toolbar { Button("저장") { save(); dismiss() } }
-            .onAppear(load)
+            .onAppear(perform: load)
         }
     }
 
