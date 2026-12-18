@@ -17,13 +17,14 @@ struct ContentView: View {
                 }
                 Divider()
                 HStack {
-                    TextField("무엇이든 시키세요", text: $input, axis: .vertical)
+                    // 한 줄 입력: Return(Enter) 키가 곧 전송이다.
+                    TextField("무엇이든 시키세요", text: $input)
                         .textFieldStyle(.roundedBorder)
-                        .lineLimit(1...4)
-                    Button {
-                        let t = input; input = ""
-                        Task { await vm.send(t) }
-                    } label: { Image(systemName: "arrow.up.circle.fill").font(.title) }
+                        .submitLabel(.send)
+                        .onSubmit(submit)
+                    Button(action: submit) {
+                        Image(systemName: "arrow.up.circle.fill").font(.title)
+                    }
                     .disabled(input.trimmingCharacters(in: .whitespaces).isEmpty || vm.isLoading)
                 }
                 .padding()
@@ -35,6 +36,13 @@ struct ContentView: View {
             .sheet(isPresented: $showSettings) { SettingsView() }
             .onOpenURL { vm.handle(url: $0) }
         }
+    }
+
+    private func submit() {
+        let t = input.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !t.isEmpty, !vm.isLoading else { return }
+        input = ""
+        Task { await vm.send(t) }
     }
 
     @ViewBuilder private func bubble(_ m: ChatMessage) -> some View {
