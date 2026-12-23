@@ -26,7 +26,7 @@ open AIforMe.xcodeproj
 - `AIforMe.xcodeproj` – `scripts/generate_xcodeproj.rb`로 생성(파일을 추가/삭제하면 `gem install xcodeproj && ruby scripts/generate_xcodeproj.rb`로 재생성, 또는 Xcode에서 직접 추가)
 
 ## Siri 통합 (양방향)
-- **Siri → 앱**: "AIforMe에게 물어봐" (App Intent). 라우터가 AI를 골라 답을 Siri가 말해 줌.
+- **Siri → 앱**: "AIforMe에게 물어봐" (App Intent). 화면이 없는 경로라 웹/앱 전환 서비스는 빼고 Claude API로만 답해 Siri가 말해 줌.
 - **앱 → Siri**: Siri는 외부에서 질문을 보내고 답을 받는 API가 없으므로, 단축어 앱의 `AIforMe Siri` 단축어를 x-callback-url로 실행하는 방식. 알람·타이머·전화 등 기기 동작 명령이 여기로 감. 단축어는 사용자가 한 번 만들어야 함.
 
 ## 확인되지 않은 가정 (중요)
@@ -43,3 +43,8 @@ open AIforMe.xcodeproj
 - **시험**: `tests/web/`에 가짜 대화 페이지(출처 카드가 먼저 뜨는 경우, 날씨 카드처럼 늦게 채워지는 경우, "응답이 도착했어요" 상태 문구, 사이드바 대화 목록, 전송 버튼 없는 입력창 등)와 시험 코드가 있다. 앱에 들어 있는 읽기 스크립트(`WebBroker.swift`)를 그대로 꺼내 크롬(Playwright)으로 돌린다. `cd tests/web && npm install && npm test`. CI에서도 돈다.
 - **진단**: 웹 답변 아래의 "진단 복사" 또는 설정의 "마지막 웹 읽기 진단 복사"를 누르면 읽은 줄, 걸러낸 줄, 완료 판정 이유, 시간 기록이 클립보드에 복사된다. 읽기가 이상할 때 그 텍스트를 보내면 원인을 정확히 볼 수 있다.
 - 가짜 페이지는 실제 사이트를 흉내 낸 것이라, 시험이 통과해도 실제 사이트에서 되는 것을 보장하지는 않는다.
+
+## 라우팅 메모
+- 영문 키워드는 단어 단위로 비교하고(`capital`이 `api`로 오분류되지 않음), `오늘/내일/지금` 같은 흔한 시간 단어는 실시간 정보 신호로 쓰지 않는다.
+- 직전에 실패한 AI는 같은 조건이면 순위를 뒤로 미룬다(앱 실행 중에만 기억).
+- 질문 중에는 현재 묻는 AI가 표시되고 "취소" 버튼으로 중단할 수 있다.

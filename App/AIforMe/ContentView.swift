@@ -12,7 +12,15 @@ struct ContentView: View {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 12) {
                         ForEach(vm.messages) { m in bubble(m) }
-                        if vm.isLoading { ProgressView().padding() }
+                        if vm.isLoading {
+                            HStack(spacing: 8) {
+                                ProgressView()
+                                Text(vm.currentProvider.map { "\($0.displayName)에 묻는 중…" } ?? "분류 중…")
+                                    .font(.caption).foregroundStyle(.secondary)
+                                Button("취소") { vm.cancel() }.font(.caption)
+                            }
+                            .padding()
+                        }
                     }
                     .padding()
                 }
